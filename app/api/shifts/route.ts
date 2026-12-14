@@ -72,7 +72,15 @@ export async function POST(req: Request) {
     const workerPayTotal = pay_per_student * slots_total;
     const platformFee = Math.round(workerPayTotal * 0.1 * 100) / 100;
     const totalAmount = workerPayTotal + platformFee;
-    const reference = `novac_${shift.id.slice(0, 8)}_${Date.now()}`;
+    const reference = `NOVACSHIFT${Date.now()}${Math.floor(1000 + Math.random() * 9000)}`;
+
+    let vendorEmail = "vendor@oau.edu.ng";
+    if (vendor_id) {
+      const vendorRows = await sql`SELECT email FROM users WHERE id = ${vendor_id} LIMIT 1`;
+      if (vendorRows.length > 0 && vendorRows[0].email) {
+        vendorEmail = String(vendorRows[0].email);
+      }
+    }
 
     await sql`
       INSERT INTO escrow_ledger (
@@ -86,23 +94,29 @@ export async function POST(req: Request) {
 
     if (process.env.NOVAC_SECRET_KEY) {
       try {
-        const novacRes = await fetch("https://api.novac.com/v1/checkout/sessions", {
+        const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+        const novacRes = await fetch("https://api.novacpayment.com/api/v1/initiate", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${process.env.NOVAC_SECRET_KEY}`,
           },
           body: JSON.stringify({
-            reference,
+            transactionReference: reference,
             amount: totalAmount,
             currency: "NGN",
-            metadata: { shift_id: shift.id },
+            email: vendorEmail,
+            redirectUrl: `${appUrl}/vendor?payment_ref=${reference}`,
           }),
         });
         if (novacRes.ok) {
           const novacData = await novacRes.json();
-          if (novacData?.checkout_url) {
-            checkout_url = novacData.checkout_url;
+          const redirectUrl =
+            novacData?.data?.paymentRedirectUrl ||
+            novacData?.paymentRedirectUrl ||
+            novacData?.checkout_url;
+          if (redirectUrl) {
+            checkout_url = redirectUrl;
           }
         }
       } catch (e) {

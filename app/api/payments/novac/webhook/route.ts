@@ -4,7 +4,15 @@ import { sql } from "@/lib/db";
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const reference = body.reference ? String(body.reference) : null;
+
+    const isOfficialSuccess = body.notifyType === "successful" && body.data?.transactionReference;
+    const reference = isOfficialSuccess
+      ? String(body.data.transactionReference)
+      : body.reference
+        ? String(body.reference)
+        : body.data?.reference
+          ? String(body.data.reference)
+          : null;
     const shift_id = body.shift_id ? String(body.shift_id) : null;
 
     if (!reference && !shift_id) {
@@ -46,7 +54,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Shift not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ ok: true, shift: shiftRows[0] });
+    return NextResponse.json({ received: true, shift: shiftRows[0] });
   } catch (err) {
     console.error("Novac webhook error:", err);
     return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
