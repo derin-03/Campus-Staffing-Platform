@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { apiLogin, apiRegister, setAuth } from "@/lib/api";
+import { apiLogin, apiRegister, getUser, setAuth, User } from "@/lib/api";
 import {
   FieldErrors,
   Role,
@@ -20,6 +20,28 @@ import { Field, inputClass, inputStateClass } from "@/app/_components/Field";
 
 type Mode = "login" | "register";
 
+function EyeIcon({ visible }: { visible: boolean }) {
+  return visible ? (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18" />
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M10.58 10.58a2 2 0 102.83 2.83M9.88 5.09A10.94 10.94 0 0112 4.9c5 0 9.27 3.11 10.75 7.1a11.77 11.77 0 01-2.55 3.88M6.61 6.61A11.76 11.76 0 001.25 12c1.48 3.99 5.75 7.1 10.75 7.1 1.65 0 3.22-.34 4.64-.95"
+      />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M1.25 12C2.73 8.01 7 4.9 12 4.9s9.27 3.11 10.75 7.1c-1.48 3.99-5.75 7.1-10.75 7.1S2.73 15.99 1.25 12z"
+      />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
 function AuthFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -27,8 +49,13 @@ function AuthFormContent() {
   const [mode, setMode] = useState<Mode>(() =>
     searchParams.get("mode") === "register" ? "register" : "login"
   );
+  const [existingUser, setExistingUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Password visibility toggles
+  const [showLoginPw, setShowLoginPw] = useState(false);
+  const [showRegPw, setShowRegPw] = useState(false);
 
   // Login state
   const [loginEmail, setLoginEmail] = useState("");
@@ -47,6 +74,7 @@ function AuthFormContent() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   useEffect(() => {
+    setExistingUser(getUser());
     const qMode = searchParams.get("mode");
     const qRole = searchParams.get("role");
     if (qMode === "register" || qMode === "login") setMode(qMode);
@@ -57,7 +85,6 @@ function AuthFormContent() {
     setTouched((prev) => ({ ...prev, [field]: true }));
   }
 
-  // Live validation feedback for touched fields
   const liveNameErr = touched.full_name ? validateFullName(fullName) : fieldErrors.full_name ?? null;
   const liveEmailErr = touched.email ? validateEmail(regEmail) : fieldErrors.email ?? null;
   const livePhoneErr = touched.phone ? validatePhone(phone) : fieldErrors.phone ?? null;
@@ -155,10 +182,10 @@ function AuthFormContent() {
         />
         <div className="relative">
           <Logo tone="light" />
-          <h1 className="mt-12 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+          <h1 className="enter-fade mt-12 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
             Escrow-backed campus shifts for OAU convocation week.
           </h1>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-emerald-100/85">
+          <p className="enter-fade enter-delay-1 mt-4 max-w-md text-base leading-relaxed text-emerald-100/85">
             Vendors lock worker pay in Novac escrow up front. Verified OAU students check in and out on site with 4-digit OTP codes for instant wallet payouts.
           </p>
         </div>
@@ -173,20 +200,44 @@ function AuthFormContent() {
             <span className="font-semibold text-emerald-300">OAU Matric Check</span>
           </div>
           <div className="flex items-center justify-between">
-            <span>Attendance proof</span>
-            <span className="font-semibold text-emerald-300">4-Digit OTP Handshake</span>
+            <span>Workspace access</span>
+            <span className="font-semibold text-emerald-300">Strict Role Isolation</span>
           </div>
         </div>
       </section>
 
       {/* Right Auth Card */}
       <section className="flex items-center justify-center p-6 sm:p-12 lg:col-span-7">
-        <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
+        <div className="enter-fade w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
+          {existingUser && (
+            <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
+              <div className="min-w-0">
+                <p className="truncate font-bold text-emerald-950">Signed in as {existingUser.full_name}</p>
+                <p className="text-[13px] text-emerald-800">
+                  {existingUser.role === "STUDENT" ? "OAU Student" : "Event Vendor"}
+                </p>
+              </div>
+              <Link
+                href={existingUser.role === "STUDENT" ? "/student" : "/vendor"}
+                className="pressable shrink-0 rounded-lg bg-emerald-900 px-3 py-1.5 text-[13px] font-bold text-white hover:bg-emerald-800"
+              >
+                Continue →
+              </Link>
+            </div>
+          )}
+
+          {/* Sliding Segmented Control */}
           <div
             role="tablist"
             aria-label="Authentication mode"
-            className="grid grid-cols-2 rounded-xl bg-slate-100 p-1"
+            className="relative grid grid-cols-2 rounded-xl bg-slate-100 p-1"
           >
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute bottom-1 top-1 w-[calc(50%-4px)] rounded-lg bg-emerald-950 shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                mode === "register" ? "translate-x-[calc(100%+4px)]" : "translate-x-0"
+              }`}
+            />
             <button
               type="button"
               role="tab"
@@ -195,10 +246,8 @@ function AuthFormContent() {
                 setMode("login");
                 setError(null);
               }}
-              className={`rounded-lg py-2 text-sm font-bold transition-colors duration-150 ${
-                mode === "login"
-                  ? "bg-emerald-950 text-white shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
+              className={`relative z-10 rounded-lg py-2 text-sm font-bold transition-colors duration-150 ${
+                mode === "login" ? "text-white" : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Sign in
@@ -211,10 +260,8 @@ function AuthFormContent() {
                 setMode("register");
                 setError(null);
               }}
-              className={`rounded-lg py-2 text-sm font-bold transition-colors duration-150 ${
-                mode === "register"
-                  ? "bg-emerald-950 text-white shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
+              className={`relative z-10 rounded-lg py-2 text-sm font-bold transition-colors duration-150 ${
+                mode === "register" ? "text-white" : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Create account
@@ -226,7 +273,7 @@ function AuthFormContent() {
               <div>
                 <h2 className="text-2xl font-extrabold tracking-tight text-emerald-950">Welcome back</h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  Sign in to manage shifts or check your student wallet.
+                  Sign in to your vendor or student workspace.
                 </p>
               </div>
 
@@ -244,16 +291,27 @@ function AuthFormContent() {
               </Field>
 
               <Field label="Password" htmlFor="login-password">
-                <input
-                  id="login-password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  required
-                  className={`${inputClass} ${inputStateClass()}`}
-                />
+                <div className="relative mt-1.5">
+                  <input
+                    id="login-password"
+                    type={showLoginPw ? "text" : "password"}
+                    autoComplete="current-password"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    required
+                    className={`block w-full rounded-xl border bg-white py-2.5 pl-3.5 pr-11 text-base text-slate-900 placeholder:text-slate-400 transition-colors duration-150 focus:outline-none focus:ring-4 ${inputStateClass()}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowLoginPw((v) => !v)}
+                    aria-label={showLoginPw ? "Hide password" : "Show password"}
+                    aria-pressed={showLoginPw}
+                    className="absolute inset-y-0 right-1 flex items-center justify-center rounded-lg px-2.5 text-slate-500 transition-colors duration-150 hover:text-emerald-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                  >
+                    <EyeIcon visible={showLoginPw} />
+                  </button>
+                </div>
               </Field>
 
               {error && (
@@ -265,7 +323,7 @@ function AuthFormContent() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full rounded-xl bg-emerald-900 py-3 text-base font-bold text-white transition-colors duration-150 hover:bg-emerald-800 disabled:opacity-50"
+                className="pressable w-full rounded-xl bg-emerald-900 py-3 text-base font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
               >
                 {busy ? "Signing in..." : "Sign in"}
               </button>
@@ -275,11 +333,10 @@ function AuthFormContent() {
               <div>
                 <h2 className="text-2xl font-extrabold tracking-tight text-emerald-950">Create your account</h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  Choose your role on campus to get started immediately.
+                  Your account role is fixed so student and vendor workspaces stay secure.
                 </p>
               </div>
 
-              {/* Role selector */}
               <div>
                 <span className="text-sm font-semibold text-slate-800">Account role</span>
                 <div className="mt-1.5 grid grid-cols-2 gap-2.5">
@@ -291,9 +348,9 @@ function AuthFormContent() {
                         setRole(r);
                         setError(null);
                       }}
-                      className={`rounded-xl border px-3.5 py-2.5 text-left transition-colors duration-150 ${
+                      className={`pressable rounded-xl border px-3.5 py-2.5 text-left ${
                         role === r
-                          ? "border-emerald-700 bg-emerald-50 text-emerald-950"
+                          ? "border-emerald-700 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-700/20"
                           : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                       }`}
                     >
@@ -390,16 +447,30 @@ function AuthFormContent() {
                 error={livePasswordErr}
                 hint="At least 6 characters"
               >
-                <input
-                  id="reg-password"
-                  type="password"
-                  value={regPassword}
-                  onChange={(e) => setRegPassword(e.target.value)}
-                  onBlur={() => markTouched("password")}
-                  placeholder="Create a password"
-                  required
-                  className={`${inputClass} ${inputStateClass(livePasswordErr, regPassword.length >= 6)}`}
-                />
+                <div className="relative mt-1.5">
+                  <input
+                    id="reg-password"
+                    type={showRegPw ? "text" : "password"}
+                    value={regPassword}
+                    onChange={(e) => setRegPassword(e.target.value)}
+                    onBlur={() => markTouched("password")}
+                    placeholder="Create a password"
+                    required
+                    className={`block w-full rounded-xl border bg-white py-2.5 pl-3.5 pr-11 text-base text-slate-900 placeholder:text-slate-400 transition-colors duration-150 focus:outline-none focus:ring-4 ${inputStateClass(
+                      livePasswordErr,
+                      regPassword.length >= 6
+                    )}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRegPw((v) => !v)}
+                    aria-label={showRegPw ? "Hide password" : "Show password"}
+                    aria-pressed={showRegPw}
+                    className="absolute inset-y-0 right-1 flex items-center justify-center rounded-lg px-2.5 text-slate-500 transition-colors duration-150 hover:text-emerald-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                  >
+                    <EyeIcon visible={showRegPw} />
+                  </button>
+                </div>
               </Field>
 
               {error && (
@@ -411,7 +482,7 @@ function AuthFormContent() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full rounded-xl bg-emerald-900 py-3 text-base font-bold text-white transition-colors duration-150 hover:bg-emerald-800 disabled:opacity-50"
+                className="pressable w-full rounded-xl bg-emerald-900 py-3 text-base font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
               >
                 {busy ? "Creating account..." : role === "STUDENT" ? "Create student account" : "Create vendor account"}
               </button>

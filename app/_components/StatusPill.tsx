@@ -14,6 +14,16 @@ const STATUS_STYLES: Record<string, { label: string; className: string; dot: str
     className: "bg-emerald-950 text-emerald-100 ring-emerald-900",
     dot: "bg-emerald-400",
   },
+  PARTIALLY_RELEASED: {
+    label: "Disbursing escrow",
+    className: "bg-teal-950 text-teal-100 ring-teal-900",
+    dot: "bg-emerald-400",
+  },
+  RELEASED: {
+    label: "Escrow settled",
+    className: "bg-emerald-900 text-white ring-emerald-900",
+    dot: "bg-emerald-300",
+  },
   CONFIRMED: {
     label: "Slot confirmed",
     className: "bg-slate-100 text-slate-700 ring-slate-200",

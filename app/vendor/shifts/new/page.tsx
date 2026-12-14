@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { apiCreateShift, getUser, saveCheckoutUrl, User } from "@/lib/api";
 import { computeEscrow, FieldErrors, MAX_SLOTS, MIN_PAY_PER_STUDENT, MIN_SLOTS, validateShift } from "@/lib/validation";
 import { formatNaira } from "@/lib/format";
@@ -10,6 +11,7 @@ import { Field, inputClass, inputStateClass } from "@/app/_components/Field";
 import { StatusPill } from "@/app/_components/StatusPill";
 
 export default function CreateShiftPage() {
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [user, setUser] = useState<User | null>(null);
 
@@ -28,9 +30,13 @@ export default function CreateShiftPage() {
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    setUser(getUser());
+    const u = getUser();
+    setUser(u);
     setMounted(true);
-  }, []);
+    if (u && u.role === "STUDENT") {
+      router.replace("/student");
+    }
+  }, [router]);
 
   function toIso(value: string): string {
     const d = new Date(value);
@@ -87,7 +93,16 @@ export default function CreateShiftPage() {
     }
   }
 
-  if (!mounted) {
+  function openCheckout() {
+    if (!checkoutUrl) return;
+    if (checkoutUrl.startsWith("/")) {
+      router.push(checkoutUrl);
+    } else {
+      window.open(checkoutUrl, "_blank");
+    }
+  }
+
+  if (!mounted || (user && user.role === "STUDENT")) {
     return (
       <div className="min-h-screen bg-stone-50">
         <AppHeader />
@@ -108,7 +123,7 @@ export default function CreateShiftPage() {
             </p>
             <Link
               href="/auth"
-              className="mt-6 inline-flex w-full justify-center rounded-xl bg-emerald-900 px-5 py-3 text-base font-bold text-white hover:bg-emerald-800"
+              className="pressable mt-6 inline-flex w-full justify-center rounded-xl bg-emerald-900 px-5 py-3 text-base font-bold text-white hover:bg-emerald-800"
             >
               Go to login
             </Link>
@@ -130,7 +145,7 @@ export default function CreateShiftPage() {
       />
 
       <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight text-emerald-950">Post a Convocation Shift</h1>
             <p className="mt-1 text-base text-slate-600">
@@ -252,13 +267,12 @@ export default function CreateShiftPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-xl bg-emerald-900 py-3.5 text-base font-bold text-white transition-colors duration-150 hover:bg-emerald-800 disabled:opacity-50"
+              className="pressable w-full rounded-xl bg-emerald-900 py-3.5 text-base font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
             >
               {busy ? "Creating shift & escrow session..." : "Create shift & proceed to Novac"}
             </button>
           </form>
 
-          {/* Live Payout & Escrow Calculator */}
           <aside className="space-y-5 lg:col-span-5">
             <div className="rounded-3xl bg-emerald-950 p-7 text-white shadow-sm">
               <div className="flex items-center justify-between">
@@ -290,22 +304,22 @@ export default function CreateShiftPage() {
               </dl>
 
               <p className="mt-5 text-[13px] leading-relaxed text-emerald-200/80">
-                4-digit check-in and check-out OTPs are generated immediately. Funds release to each student&apos;s wallet only after on-site check-out OTP confirmation.
+                4-digit check-in and check-out OTPs are generated immediately. Each student&apos;s pay is deducted from escrow and credited to their wallet the instant they submit your check-out OTP.
               </p>
             </div>
 
             {createdId && checkoutUrl && (
-              <div className="rounded-3xl border border-emerald-300 bg-emerald-50 p-6">
+              <div className="enter-fade rounded-3xl border border-emerald-300 bg-emerald-50 p-6">
                 <p className="text-base font-bold text-emerald-950">Shift draft created</p>
                 <p className="mt-1 text-sm text-emerald-900/80">
-                  Fund the escrow via Novac to move this shift to <strong>Funded · Open</strong> on the student marketplace.
+                  Lock <strong>{formatNaira(escrow.total)}</strong> via Novac to publish this shift to verified OAU students.
                 </p>
                 <button
                   type="button"
-                  onClick={() => window.open(checkoutUrl, "_blank")}
-                  className="mt-4 w-full rounded-xl bg-emerald-600 py-3 text-base font-bold text-white transition-colors duration-150 hover:bg-emerald-500"
+                  onClick={openCheckout}
+                  className="pressable mt-4 w-full rounded-xl bg-emerald-600 py-3 text-base font-bold text-white hover:bg-emerald-500"
                 >
-                  Open Novac checkout →
+                  Open Novac checkout ({formatNaira(escrow.total)}) →
                 </button>
                 <Link
                   href="/vendor"

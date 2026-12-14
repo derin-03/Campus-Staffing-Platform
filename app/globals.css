@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   -webkit-font-smoothing: antialiased;
@@ -11,7 +19,66 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.pressable {
+  transition:
+    transform 150ms var(--ease-out-strong),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.pressable:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes enterUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes walletFlash {
+    0% {
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+    }
+    100% {
+      box-shadow: 0 0 0 18px rgba(16, 185, 129, 0);
+    }
+  }
+
+  .enter-fade {
+    animation: enterUp 340ms var(--ease-out-strong) both;
+  }
+
+  .enter-delay-1 {
+    animation-delay: 100ms;
+  }
+
+  .enter-delay-2 {
+    animation-delay: 200ms;
+  }
+
+  .enter-delay-3 {
+    animation-delay: 300ms;
+  }
+
+  .wallet-flash {
+    animation: walletFlash 700ms var(--ease-out-strong) 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {

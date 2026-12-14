@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   apiCheckIn,
   apiCheckOut,
@@ -9,7 +10,9 @@ import {
   apiListAssignments,
   apiListShifts,
   Assignment,
+  getToken,
   getUser,
+  setAuth,
   Shift,
   StudentProfile,
   User,
@@ -20,6 +23,7 @@ import { AppHeader } from "@/app/_components/AppHeader";
 import { StatusPill } from "@/app/_components/StatusPill";
 
 export default function StudentDashboard() {
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<StudentProfile | null>(null);
@@ -28,8 +32,8 @@ export default function StudentDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
+  const [lastPayout, setLastPayout] = useState<number | null>(null);
 
-  // Per-card interactive state
   const [claimingId, setClaimingId] = useState<string | null>(null);
   const [otpInputs, setOtpInputs] = useState<Record<string, string>>({});
   const [otpErrors, setOtpErrors] = useState<Record<string, string | null>>({});
@@ -57,8 +61,19 @@ export default function StudentDashboard() {
     const u = getUser();
     setUser(u);
     setMounted(true);
-    loadAll(u);
-  }, [loadAll]);
+
+    // Strict role isolation: vendors belong on /vendor, never /student.
+    if (u && u.role === "VENDOR") {
+      router.replace("/vendor");
+      return;
+    }
+
+    if (u && u.role === "STUDENT") {
+      loadAll(u);
+    } else {
+      setLoading(false);
+    }
+  }, [loadAll, router]);
 
   async function handleClaim(shiftId: string) {
     if (!user) return;
@@ -97,8 +112,14 @@ export default function StudentDashboard() {
         const res = await apiCheckOut(assignment.id, code);
         setOtpInputs((prev) => ({ ...prev, [assignment.id]: "" }));
         setProfile((prev) => (prev ? { ...prev, wallet_balance: res.new_wallet_balance } : prev));
+        setLastPayout(res.paid_amount ?? assignment.pay_per_student);
+        if (user) {
+          const updatedUser = { ...user, wallet_balance: res.new_wallet_balance };
+          setUser(updatedUser);
+          setAuth(updatedUser, getToken() ?? user.id);
+        }
         setBanner(
-          `Shift completed! ${formatNaira(assignment.pay_per_student)} released from Novac escrow into your wallet.`
+          `Paid! ${formatNaira(res.paid_amount ?? assignment.pay_per_student)} deducted from shift escrow and credited to your wallet.`
         );
         await loadAll(user);
       }
@@ -112,12 +133,12 @@ export default function StudentDashboard() {
     }
   }
 
-  if (!mounted) {
+  if (!mounted || (user && user.role === "VENDOR")) {
     return (
       <div className="min-h-screen bg-stone-50">
         <AppHeader />
         <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 text-sm text-slate-500">
-          Loading student workspace...
+          Loading workspace...
         </main>
       </div>
     );
@@ -128,14 +149,14 @@ export default function StudentDashboard() {
       <div className="min-h-screen bg-stone-50">
         <AppHeader />
         <main className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
-          <div className="w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+          <div className="enter-fade w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
             <h1 className="text-2xl font-extrabold text-emerald-950">Student sign-in required</h1>
             <p className="mt-2 text-base text-slate-600">
               Sign in or register with your OAU matric number to claim funded convocation shifts and receive instant payouts.
             </p>
             <Link
               href="/auth?mode=register&role=STUDENT"
-              className="mt-6 inline-flex w-full justify-center rounded-xl bg-emerald-900 px-5 py-3 text-base font-bold text-white hover:bg-emerald-800"
+              className="pressable mt-6 inline-flex w-full justify-center rounded-xl bg-emerald-900 px-5 py-3 text-base font-bold text-white hover:bg-emerald-800"
             >
               Sign in as OAU Student
             </Link>
@@ -150,8 +171,6 @@ export default function StudentDashboard() {
   const walletBalance = profile?.wallet_balance ?? Number(user.wallet_balance ?? 0);
   const claimedShiftIds = new Set(assignments.map((a) => a.shift_id));
   const completedCount = assignments.filter((a) => a.status === "COMPLETED").length;
-
-  // Marketplace shows funded open shifts first
   const marketplaceShifts = shifts.filter((s) => s.status === "FUNDED_OPEN");
 
   return (
@@ -160,14 +179,14 @@ export default function StudentDashboard() {
         name={displayName}
         roleLabel={`OAU Student · ${matricNumber}`}
         links={[
-          { href: "/student", label: "Shift marketplace" },
-          { href: "/vendor", label: "Vendor view" },
+          { href: "#my-shifts", label: "My shifts" },
+          { href: "#marketplace", label: "Available shifts" },
         ]}
       />
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         {/* Top Student Identity & Live Wallet Card */}
-        <section className="grid gap-5 lg:grid-cols-12">
+        <section className="enter-fade grid gap-5 lg:grid-cols-12">
           <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 shadow-sm lg:col-span-7">
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
@@ -185,26 +204,37 @@ export default function StudentDashboard() {
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-6 border-t border-slate-100 pt-4 text-sm text-slate-600">
               <span>
-                Active claims: <strong className="tabular text-slate-900">{assignments.length}</strong>
+                Claimed shifts: <strong className="tabular text-slate-900">{assignments.length}</strong>
               </span>
               <span>
-                Completed shifts: <strong className="tabular text-slate-900">{completedCount}</strong>
+                Completed: <strong className="tabular text-slate-900">{completedCount}</strong>
               </span>
               <button
                 type="button"
                 onClick={() => loadAll(user)}
                 disabled={loading}
-                className="ml-auto rounded-lg border border-slate-300 px-3 py-1 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="pressable ml-auto rounded-lg border border-slate-300 px-3 py-1 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
                 {loading ? "Syncing..." : "Refresh feed"}
               </button>
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-3xl bg-emerald-950 p-7 text-white shadow-sm lg:col-span-5">
-            <div className="flex items-center justify-between">
+          <div
+            key={lastPayout ? `paid-${walletBalance}` : "wallet"}
+            className={`flex flex-col justify-between rounded-3xl bg-emerald-950 p-7 text-white shadow-sm lg:col-span-5 ${
+              lastPayout ? "wallet-flash" : ""
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-medium text-emerald-200">Wallet Balance (₦)</p>
-              <StatusPill status="HELD" />
+              {lastPayout ? (
+                <span className="tabular rounded-full bg-emerald-400 px-2.5 py-1 text-[13px] font-bold text-emerald-950">
+                  +{formatNaira(lastPayout)} credited
+                </span>
+              ) : (
+                <StatusPill status="HELD" />
+              )}
             </div>
             <div className="my-4">
               <p className="tabular text-4xl font-extrabold tracking-tight sm:text-5xl">
@@ -223,7 +253,7 @@ export default function StudentDashboard() {
         {banner && (
           <div
             role="status"
-            className="mt-6 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-950"
+            className="enter-fade mt-6 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-950"
           >
             {banner}
           </div>
@@ -239,7 +269,7 @@ export default function StudentDashboard() {
         )}
 
         {/* My Active Shifts */}
-        <section className="mt-10">
+        <section id="my-shifts" className="mt-10 scroll-mt-6">
           <h2 className="text-2xl font-extrabold tracking-tight text-emerald-950">My Active Shifts</h2>
           <p className="mt-1 text-sm text-slate-600">
             Enter the vendor&apos;s 4-digit Check-In OTP when you arrive and Check-Out OTP when you finish.
@@ -310,7 +340,7 @@ export default function StudentDashboard() {
                             type="button"
                             disabled={busy}
                             onClick={() => handleOtpSubmit(a, isConfirmed ? "checkin" : "checkout")}
-                            className={`flex-1 rounded-xl px-4 py-2 text-sm font-bold text-white transition-colors duration-150 disabled:opacity-50 ${
+                            className={`pressable flex-1 rounded-xl px-4 py-2 text-sm font-bold text-white disabled:opacity-50 ${
                               isConfirmed
                                 ? "bg-emerald-900 hover:bg-emerald-800"
                                 : "bg-emerald-600 hover:bg-emerald-500"
@@ -344,7 +374,7 @@ export default function StudentDashboard() {
         </section>
 
         {/* Available Convocation Shifts Marketplace */}
-        <section className="mt-12">
+        <section id="marketplace" className="mt-12 scroll-mt-6">
           <div className="flex items-baseline justify-between">
             <div>
               <h2 className="text-2xl font-extrabold tracking-tight text-emerald-950">
@@ -413,7 +443,7 @@ export default function StudentDashboard() {
 
                       <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                         <div
-                          className={`h-full rounded-full transition-[width] duration-200 ${
+                          className={`h-full rounded-full transition-[width] duration-300 ${
                             isFull ? "bg-slate-400" : "bg-emerald-500"
                           }`}
                           style={{ width: `${pct}%` }}
@@ -423,27 +453,23 @@ export default function StudentDashboard() {
 
                     <button
                       type="button"
-                      disabled={alreadyClaimed || isFull || isClaiming || user.role === "VENDOR"}
+                      disabled={alreadyClaimed || isFull || isClaiming}
                       onClick={() => handleClaim(shift.id)}
-                      className={`mt-5 w-full rounded-xl py-3 text-sm font-bold transition-colors duration-150 ${
+                      className={`pressable mt-5 w-full rounded-xl py-3 text-sm font-bold ${
                         alreadyClaimed
                           ? "bg-emerald-50 text-emerald-900 ring-1 ring-inset ring-emerald-200"
                           : isFull
                             ? "bg-slate-100 text-slate-400"
-                            : user.role === "VENDOR"
-                              ? "bg-slate-100 text-slate-500"
-                              : "bg-emerald-900 text-white hover:bg-emerald-800"
+                            : "bg-emerald-900 text-white hover:bg-emerald-800"
                       }`}
                     >
                       {alreadyClaimed
                         ? "Slot claimed ✓"
                         : isFull
                           ? "Shift full"
-                          : user.role === "VENDOR"
-                            ? "Sign in as a student to claim"
-                            : isClaiming
-                              ? "Claiming slot..."
-                              : "Claim Slot"}
+                          : isClaiming
+                            ? "Claiming slot..."
+                            : "Claim Slot"}
                     </button>
                   </article>
                 );

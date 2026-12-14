@@ -23,6 +23,13 @@ export interface Shift {
   checkout_otp?: string;
   vendor_id?: string | null;
   description?: string;
+  escrow_reference?: string | null;
+  escrow_status?: string | null;
+  worker_pay_total?: number;
+  platform_fee?: number;
+  total_amount?: number;
+  released_amount?: number;
+  escrow_remaining?: number;
 }
 
 export interface Assignment {
@@ -203,8 +210,20 @@ export async function apiCheckIn(assignmentId: string, otp: string): Promise<{ a
 export async function apiCheckOut(
   assignmentId: string,
   otp: string
-): Promise<{ status: "COMPLETED"; new_wallet_balance: number }> {
-  return request<{ status: "COMPLETED"; new_wallet_balance: number }>(
+): Promise<{
+  status: "COMPLETED";
+  paid_amount?: number;
+  new_wallet_balance: number;
+  escrow_remaining?: number;
+  escrow_status?: string;
+}> {
+  return request<{
+    status: "COMPLETED";
+    paid_amount?: number;
+    new_wallet_balance: number;
+    escrow_remaining?: number;
+    escrow_status?: string;
+  }>(
     `/api/assignments/${encodeURIComponent(assignmentId)}/checkout`,
     { method: "POST", body: JSON.stringify({ otp }) }
   );

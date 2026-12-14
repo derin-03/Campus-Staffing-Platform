@@ -48,7 +48,25 @@ export async function POST(
       return NextResponse.json({ error: "Invalid check-out OTP" }, { status: 400 });
     }
 
-    // Only flip CHECKED_IN -> COMPLETED once, so a repeated request can never pay twice.
+    // Check escrow has sufficient remaining balance before releasing payout
+    const ledgerCheck = await sql`
+      SELECT
+        worker_pay_total::float AS worker_pay_total,
+        COALESCE(released_amount, 0)::float AS released_amount,
+        status
+      FROM escrow_ledger
+      WHERE shift_id = ${record.shift_id}
+      LIMIT 1
+    `;
+
+    if (ledgerCheck.length > 0 && ledgerCheck[0].status === "PENDING") {
+      return NextResponse.json(
+        { error: "Shift escrow has not been funded yet" },
+        { status: 409 }
+      );
+    }
+
+    // Atomically flip CHECKED_IN -> COMPLETED once so a repeated request can never pay twice.
     const completed = await sql`
       UPDATE shift_assignments
       SET status = 'COMPLETED', checked_out_at = now()
@@ -59,6 +77,23 @@ export async function POST(
       return NextResponse.json({ error: "You have already checked out of this shift" }, { status: 409 });
     }
 
+    // Deduct pay_per_student from remaining escrow and credit student wallet immediately
+    const ledgerUpdated = await sql`
+      UPDATE escrow_ledger
+      SET
+        released_amount = COALESCE(released_amount, 0) + ${record.pay_per_student},
+        status = CASE
+          WHEN COALESCE(released_amount, 0) + ${record.pay_per_student} >= worker_pay_total THEN 'RELEASED'
+          ELSE 'PARTIALLY_RELEASED'
+        END
+      WHERE shift_id = ${record.shift_id}
+      RETURNING
+        worker_pay_total::float AS worker_pay_total,
+        released_amount::float AS released_amount,
+        GREATEST(worker_pay_total - released_amount, 0)::float AS escrow_remaining,
+        status
+    `;
+
     const userRows = await sql`
       UPDATE users
       SET wallet_balance = wallet_balance + ${record.pay_per_student}
@@ -66,14 +101,17 @@ export async function POST(
       RETURNING wallet_balance::float AS wallet_balance
     `;
 
-    await sql`
-      UPDATE escrow_ledger
-      SET status = 'RELEASED'
-      WHERE shift_id = ${record.shift_id}
-    `;
-
     const new_wallet_balance = userRows[0]?.wallet_balance ?? 0;
-    return NextResponse.json({ status: "COMPLETED", new_wallet_balance });
+    const escrow_remaining = ledgerUpdated[0]?.escrow_remaining ?? 0;
+    const escrow_status = ledgerUpdated[0]?.status ?? "RELEASED";
+
+    return NextResponse.json({
+      status: "COMPLETED",
+      paid_amount: record.pay_per_student,
+      new_wallet_balance,
+      escrow_remaining,
+      escrow_status,
+    });
   } catch (err) {
     console.error("Check-out error:", err);
     return NextResponse.json({ error: "Check-out failed" }, { status: 500 });

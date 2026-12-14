@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS escrow_ledger (
   worker_pay_total numeric NOT NULL,
   platform_fee numeric NOT NULL,
   total_amount numeric NOT NULL,
+  released_amount numeric NOT NULL DEFAULT 0,
   status text NOT NULL DEFAULT 'PENDING',
   created_at timestamptz NOT NULL DEFAULT now()
 );

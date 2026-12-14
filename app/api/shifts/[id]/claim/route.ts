@@ -35,6 +35,12 @@ export async function POST(
     if (shiftRows.length === 0) {
       return NextResponse.json({ error: "Shift not found" }, { status: 404 });
     }
+    if (shiftRows[0].status !== "FUNDED_OPEN") {
+      return NextResponse.json(
+        { error: "This shift is not funded and open for claims yet" },
+        { status: 409 }
+      );
+    }
 
     // Rule: a student can only hold one slot per shift.
     const existing = await sql`

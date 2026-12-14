@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { apiListShifts, getCheckoutUrl, getUser, Shift, User } from "@/lib/api";
 import { computeEscrow } from "@/lib/validation";
 import { formatNaira, formatTimeRange } from "@/lib/format";
@@ -9,9 +10,28 @@ import { AppHeader } from "@/app/_components/AppHeader";
 import { StatusPill } from "@/app/_components/StatusPill";
 
 function OtpDigits({ code, label }: { code: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+
+  function copyCode() {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(code).catch(() => {});
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1400);
+    }
+  }
+
   return (
     <div className="rounded-2xl bg-emerald-950 px-4 py-3 text-white">
-      <p className="text-[13px] font-medium text-emerald-200">{label}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[13px] font-medium text-emerald-200">{label}</p>
+        <button
+          type="button"
+          onClick={copyCode}
+          className="text-[12px] font-semibold text-emerald-300 transition-colors duration-150 hover:text-white"
+        >
+          {copied ? "Copied ✓" : "Copy"}
+        </button>
+      </div>
       <div className="mt-1.5 flex items-center gap-1.5">
         {code.split("").map((digit, idx) => (
           <span
@@ -27,6 +47,7 @@ function OtpDigits({ code, label }: { code: string; label: string }) {
 }
 
 export default function VendorDashboard() {
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [shifts, setShifts] = useState<Shift[] | null>(null);
@@ -43,7 +64,12 @@ export default function VendorDashboard() {
       setShifts(data);
       const urls: Record<string, string | null> = {};
       for (const s of data) {
-        urls[s.id] = getCheckoutUrl(s.id);
+        const saved = getCheckoutUrl(s.id);
+        urls[s.id] =
+          saved ||
+          (s.escrow_reference
+            ? `/payments/novac/mock?reference=${encodeURIComponent(s.escrow_reference)}&shift_id=${encodeURIComponent(s.id)}`
+            : null);
       }
       setCheckoutUrls(urls);
     } catch (err) {
@@ -54,8 +80,15 @@ export default function VendorDashboard() {
   }, []);
 
   useEffect(() => {
-    setUser(getUser());
+    const u = getUser();
+    setUser(u);
     setMounted(true);
+
+    // Strict role isolation: students cannot access the vendor workspace or OTPs.
+    if (u && u.role === "STUDENT") {
+      router.replace("/student");
+      return;
+    }
 
     const params = new URLSearchParams(window.location.search);
     const reference = params.get("reference");
@@ -68,17 +101,19 @@ export default function VendorDashboard() {
           setVerifyingPayment(false);
           load();
         });
-    } else {
+    } else if (u && u.role === "VENDOR") {
       load();
+    } else {
+      setLoading(false);
     }
-  }, [load]);
+  }, [load, router]);
 
-  if (!mounted) {
+  if (!mounted || (user && user.role === "STUDENT")) {
     return (
       <div className="min-h-screen bg-stone-50">
         <AppHeader />
         <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <p className="text-sm text-slate-500">Loading vendor workspace...</p>
+          <p className="text-sm text-slate-500">Loading workspace...</p>
         </main>
       </div>
     );
@@ -89,14 +124,14 @@ export default function VendorDashboard() {
       <div className="min-h-screen bg-stone-50">
         <AppHeader />
         <main className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
-          <div className="w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+          <div className="enter-fade w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
             <h1 className="text-2xl font-extrabold text-emerald-950">Vendor access required</h1>
             <p className="mt-2 text-base text-slate-600">
               Sign in with your vendor account to post shifts, fund Novac escrow, and view on-site OTP codes.
             </p>
             <Link
               href="/auth"
-              className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-emerald-900 px-5 py-3 text-base font-bold text-white transition-colors duration-150 hover:bg-emerald-800"
+              className="pressable mt-6 inline-flex w-full items-center justify-center rounded-xl bg-emerald-900 px-5 py-3 text-base font-bold text-white hover:bg-emerald-800"
             >
               Sign in to vendor account
             </Link>
@@ -108,10 +143,12 @@ export default function VendorDashboard() {
 
   const allShifts = shifts ?? [];
   const fundedShifts = allShifts.filter((s) => s.status === "FUNDED_OPEN");
-  const totalEscrowLocked = fundedShifts.reduce(
-    (sum, s) => sum + computeEscrow(s.pay_per_student, s.slots_total).total,
-    0
-  );
+  const totalEscrowRemaining = fundedShifts.reduce((sum, s) => {
+    const workerTotal = s.worker_pay_total ?? s.pay_per_student * s.slots_total;
+    const remaining = s.escrow_remaining ?? Math.max(0, workerTotal - (s.released_amount ?? 0));
+    return sum + remaining;
+  }, 0);
+  const totalPaidOut = allShifts.reduce((sum, s) => sum + (s.released_amount ?? 0), 0);
   const totalSlotsFilled = allShifts.reduce((sum, s) => sum + (s.slots_filled ?? 0), 0);
   const totalSlotsCapacity = allShifts.reduce((sum, s) => sum + s.slots_total, 0);
 
@@ -123,7 +160,6 @@ export default function VendorDashboard() {
         links={[
           { href: "/vendor", label: "Overview" },
           { href: "/vendor/shifts/new", label: "Post shift" },
-          { href: "/student", label: "Student feed" },
         ]}
       />
 
@@ -132,7 +168,7 @@ export default function VendorDashboard() {
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight text-emerald-950">Vendor Operations</h1>
             <p className="mt-1 text-base text-slate-600">
-              Manage funded convocation shifts, escrow status, and on-site student OTP handshakes.
+              Track live escrow deductions, active convocation shifts, and private on-site OTP codes.
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -140,13 +176,13 @@ export default function VendorDashboard() {
               type="button"
               onClick={load}
               disabled={loading}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors duration-150 hover:bg-slate-50 disabled:opacity-50"
+              className="pressable rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
               {loading ? "Refreshing..." : "Refresh"}
             </button>
             <Link
               href="/vendor/shifts/new"
-              className="rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-emerald-800"
+              className="pressable rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
             >
               + Post a new shift
             </Link>
@@ -160,27 +196,30 @@ export default function VendorDashboard() {
         )}
 
         {/* Top KPI Summary Cards */}
-        <section className="mt-8 grid gap-4 sm:grid-cols-3">
+        <section className="enter-fade mt-8 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl bg-emerald-950 p-6 text-white">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-emerald-200">Total Escrow Locked</p>
+              <p className="text-sm font-medium text-emerald-200">Remaining in Escrow</p>
               <StatusPill status="HELD" />
             </div>
             <p className="tabular mt-3 text-3xl font-extrabold tracking-tight">
-              {formatNaira(totalEscrowLocked)}
+              {formatNaira(totalEscrowRemaining)}
             </p>
             <p className="mt-1 text-[13px] text-emerald-200/80">
-              Includes worker pay + 10% platform escrow fee
+              Auto-deducts as each student checks out
             </p>
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-sm font-medium text-slate-500">Active Open Shifts</p>
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-slate-500">Paid Out to Students</p>
+              <StatusPill status="COMPLETED" />
+            </div>
             <p className="tabular mt-3 text-3xl font-extrabold tracking-tight text-emerald-950">
-              {fundedShifts.length}
+              {formatNaira(totalPaidOut)}
             </p>
             <p className="mt-1 text-[13px] text-slate-500">
-              {allShifts.length} total shifts posted on campus
+              Settled instantly via check-out OTP
             </p>
           </div>
 
@@ -189,9 +228,12 @@ export default function VendorDashboard() {
             <p className="tabular mt-3 text-3xl font-extrabold tracking-tight text-emerald-950">
               {totalSlotsFilled} <span className="text-lg font-semibold text-slate-400">/ {totalSlotsCapacity}</span>
             </p>
+            <p className="mt-1 text-[13px] text-slate-500">
+              {fundedShifts.length} active funded shifts ({allShifts.length} total)
+            </p>
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
               <div
-                className="h-full rounded-full bg-emerald-500 transition-[width] duration-200"
+                className="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
                 style={{
                   width: `${totalSlotsCapacity > 0 ? Math.min(100, Math.round((totalSlotsFilled / totalSlotsCapacity) * 100)) : 0}%`,
                 }}
@@ -220,7 +262,7 @@ export default function VendorDashboard() {
             </p>
             <Link
               href="/vendor/shifts/new"
-              className="mt-6 inline-flex items-center rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-emerald-800"
+              className="pressable mt-6 inline-flex items-center rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
             >
               + Post your first shift
             </Link>
@@ -229,14 +271,18 @@ export default function VendorDashboard() {
 
         {allShifts.length > 0 && (
           <section className="mt-8 space-y-4">
-            <h2 className="text-xl font-bold text-emerald-950">Shift Roster &amp; On-Site OTP Codes</h2>
+            <h2 className="text-xl font-bold text-emerald-950">Shift Roster &amp; Private On-Site OTPs</h2>
             <div className="grid gap-5 lg:grid-cols-2">
               {allShifts.map((shift) => {
                 const checkoutUrl = checkoutUrls[shift.id] ?? null;
                 const filled = shift.slots_filled ?? 0;
                 const pct = shift.slots_total > 0 ? Math.min(100, Math.round((filled / shift.slots_total) * 100)) : 0;
                 const escrow = computeEscrow(shift.pay_per_student, shift.slots_total);
+                const workerPool = shift.worker_pay_total ?? escrow.workerSubtotal;
+                const paidOut = shift.released_amount ?? 0;
+                const escrowRemaining = shift.escrow_remaining ?? Math.max(0, workerPool - paidOut);
                 const isFunded = shift.status === "FUNDED_OPEN";
+                const escrowPill = isFunded ? shift.escrow_status || "HELD" : null;
 
                 return (
                   <article
@@ -250,7 +296,7 @@ export default function VendorDashboard() {
                           <p className="mt-1 text-sm font-medium text-slate-600">{shift.campus_location}</p>
                         </div>
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
-                          {isFunded && <StatusPill status="HELD" />}
+                          {escrowPill && <StatusPill status={escrowPill} />}
                           <StatusPill status={shift.status} />
                         </div>
                       </div>
@@ -259,28 +305,35 @@ export default function VendorDashboard() {
                         {formatTimeRange(shift.start_time, shift.end_time)}
                       </p>
 
-                      <div className="mt-5 flex flex-wrap items-baseline justify-between gap-4 border-t border-slate-100 pt-4">
+                      <div className="mt-5 grid grid-cols-3 gap-3 border-t border-slate-100 pt-4">
                         <div>
-                          <p className="text-[13px] text-slate-500">Pay per student</p>
-                          <p className="tabular text-xl font-extrabold text-emerald-950">
+                          <p className="text-[13px] text-slate-500">Pay / student</p>
+                          <p className="tabular text-lg font-extrabold text-emerald-950">
                             {formatNaira(shift.pay_per_student)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[13px] text-slate-500">Escrow total (incl. 10% fee)</p>
-                          <p className="tabular text-base font-bold text-slate-800">{formatNaira(escrow.total)}</p>
+                          <p className="text-[13px] text-slate-500">Escrow left</p>
+                          <p className="tabular text-lg font-extrabold text-slate-900">
+                            {formatNaira(isFunded ? escrowRemaining : 0)}
+                          </p>
+                          {paidOut > 0 && (
+                            <p className="tabular text-[12px] font-semibold text-emerald-700">
+                              {formatNaira(paidOut)} paid out
+                            </p>
+                          )}
                         </div>
                         <div className="text-right">
                           <p className="text-[13px] text-slate-500">Slots claimed</p>
-                          <p className="tabular text-base font-bold text-slate-800">
+                          <p className="tabular text-lg font-extrabold text-slate-900">
                             {filled} / {shift.slots_total}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                         <div
-                          className="h-full rounded-full bg-emerald-500 transition-[width] duration-200"
+                          className="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -294,13 +347,12 @@ export default function VendorDashboard() {
                     </div>
 
                     {!isFunded && checkoutUrl && (
-                      <button
-                        type="button"
-                        onClick={() => window.open(checkoutUrl, "_blank")}
-                        className="mt-5 w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-emerald-500"
+                      <Link
+                        href={checkoutUrl}
+                        className="pressable mt-5 block w-full rounded-xl bg-emerald-600 py-3 text-center text-sm font-bold text-white hover:bg-emerald-500"
                       >
-                        Complete Novac escrow payment →
-                      </button>
+                        Fund Escrow via Novac ({formatNaira(shift.total_amount ?? escrow.total)}) →
+                      </Link>
                     )}
 
                     {!isFunded && !checkoutUrl && (
