@@ -95,25 +95,26 @@ export async function POST(req: Request) {
     if (process.env.NOVAC_SECRET_KEY) {
       try {
         const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-        const novacRes = await fetch("https://api.novacpayment.com/api/v1/initiate", {
+        const novacRes = await fetch("https://api.novacpayment.com/api/v1/checkout", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${process.env.NOVAC_SECRET_KEY}`,
           },
           body: JSON.stringify({
-            transactionReference: reference,
             amount: totalAmount,
             currency: "NGN",
             email: vendorEmail,
-            redirectUrl: `${appUrl}/vendor?payment_ref=${reference}`,
+            reference,
+            callbackUrl: `${appUrl}/vendor?reference=${reference}`,
           }),
         });
         if (novacRes.ok) {
           const novacData = await novacRes.json();
           const redirectUrl =
             novacData?.data?.paymentRedirectUrl ||
-            novacData?.paymentRedirectUrl ||
+            novacData?.data?.checkoutUrl ||
+            novacData?.data?.redirectUrl ||
             novacData?.checkout_url;
           if (redirectUrl) {
             checkout_url = redirectUrl;

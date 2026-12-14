@@ -36,7 +36,18 @@ export default function VendorDashboard() {
   }, []);
 
   useEffect(() => {
-    load();
+    const params = new URLSearchParams(window.location.search);
+    const reference = params.get("reference");
+    if (reference) {
+      fetch(`/api/payments/novac/verify?reference=${encodeURIComponent(reference)}`)
+        .catch(() => {})
+        .finally(() => {
+          window.history.replaceState({}, "", "/vendor");
+          load();
+        });
+    } else {
+      load();
+    }
   }, [load]);
 
   if (!user) {
