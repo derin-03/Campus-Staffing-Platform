@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { UUID_REGEX, validateOtp } from "@/lib/validation";
 
 export async function POST(
   req: Request,
@@ -10,8 +11,12 @@ export async function POST(
     const body = await req.json();
     const otp = String(body.otp ?? "").trim();
 
-    if (!otp) {
-      return NextResponse.json({ error: "otp is required" }, { status: 400 });
+    if (!UUID_REGEX.test(assignmentId)) {
+      return NextResponse.json({ error: "Invalid assignment id" }, { status: 400 });
+    }
+    const otpError = validateOtp(otp);
+    if (otpError) {
+      return NextResponse.json({ error: otpError }, { status: 400 });
     }
 
     const rows = await sql`
@@ -33,15 +38,26 @@ export async function POST(
     }
 
     const record = rows[0];
+    if (record.status === "CONFIRMED") {
+      return NextResponse.json({ error: "Check in before checking out" }, { status: 409 });
+    }
+    if (record.status === "COMPLETED") {
+      return NextResponse.json({ error: "You have already checked out of this shift" }, { status: 409 });
+    }
     if (record.checkout_otp !== otp) {
       return NextResponse.json({ error: "Invalid check-out OTP" }, { status: 400 });
     }
 
-    await sql`
+    // Only flip CHECKED_IN -> COMPLETED once, so a repeated request can never pay twice.
+    const completed = await sql`
       UPDATE shift_assignments
       SET status = 'COMPLETED', checked_out_at = now()
-      WHERE id = ${assignmentId}
+      WHERE id = ${assignmentId} AND status = 'CHECKED_IN'
+      RETURNING id
     `;
+    if (completed.length === 0) {
+      return NextResponse.json({ error: "You have already checked out of this shift" }, { status: 409 });
+    }
 
     const userRows = await sql`
       UPDATE users

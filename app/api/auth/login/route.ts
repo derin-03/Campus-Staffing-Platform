@@ -12,7 +12,8 @@ export async function POST(req: Request) {
     }
 
     const rows = await sql`
-      SELECT id, full_name, email, phone, role, matric_number, password, verification_status, wallet_balance
+      SELECT id, full_name, email, phone, role, matric_number, password, verification_status,
+             wallet_balance::float AS wallet_balance
       FROM users
       WHERE email = ${email}
       LIMIT 1

@@ -5,6 +5,8 @@ export interface User {
   phone?: string;
   role?: "STUDENT" | "VENDOR";
   matric_number?: string;
+  verification_status?: string;
+  wallet_balance?: number | string;
 }
 
 export interface Shift {
@@ -19,6 +21,32 @@ export interface Shift {
   status?: string;
   checkin_otp?: string;
   checkout_otp?: string;
+  vendor_id?: string | null;
+  description?: string;
+}
+
+export interface Assignment {
+  id: string;
+  shift_id: string;
+  status: "CONFIRMED" | "CHECKED_IN" | "COMPLETED" | string;
+  checked_in_at: string | null;
+  checked_out_at: string | null;
+  created_at: string;
+  title: string;
+  campus_location: string;
+  start_time: string;
+  end_time: string;
+  pay_per_student: number;
+}
+
+export interface StudentProfile {
+  id: string;
+  full_name: string;
+  email: string;
+  role: "STUDENT" | "VENDOR";
+  matric_number: string | null;
+  verification_status: string;
+  wallet_balance: number;
 }
 
 export interface CreateShiftInput {
@@ -148,4 +176,36 @@ export function getCheckoutUrl(shiftId: string): string | null {
   if (!raw) return null;
   const map: Record<string, string> = JSON.parse(raw);
   return map[shiftId] ?? null;
+}
+
+export async function apiListAssignments(
+  studentId: string
+): Promise<{ student: StudentProfile; assignments: Assignment[] }> {
+  return request<{ student: StudentProfile; assignments: Assignment[] }>(
+    `/api/assignments?student_id=${encodeURIComponent(studentId)}`
+  );
+}
+
+export async function apiClaimShift(shiftId: string, studentId: string): Promise<{ assignment: Assignment }> {
+  return request<{ assignment: Assignment }>(`/api/shifts/${encodeURIComponent(shiftId)}/claim`, {
+    method: "POST",
+    body: JSON.stringify({ student_id: studentId }),
+  });
+}
+
+export async function apiCheckIn(assignmentId: string, otp: string): Promise<{ assignment: Assignment }> {
+  return request<{ assignment: Assignment }>(`/api/assignments/${encodeURIComponent(assignmentId)}/checkin`, {
+    method: "POST",
+    body: JSON.stringify({ otp }),
+  });
+}
+
+export async function apiCheckOut(
+  assignmentId: string,
+  otp: string
+): Promise<{ status: "COMPLETED"; new_wallet_balance: number }> {
+  return request<{ status: "COMPLETED"; new_wallet_balance: number }>(
+    `/api/assignments/${encodeURIComponent(assignmentId)}/checkout`,
+    { method: "POST", body: JSON.stringify({ otp }) }
+  );
 }

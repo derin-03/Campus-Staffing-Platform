@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { UUID_REGEX, computeEscrow, firstError, validateShift } from "@/lib/validation";
 
 function randomOtp(): string {
   return String(Math.floor(1000 + Math.random() * 9000));
@@ -43,10 +44,22 @@ export async function POST(req: Request) {
     const start_time = String(body.start_time ?? "");
     const end_time = String(body.end_time ?? "");
     const pay_per_student = Number(body.pay_per_student ?? 0);
-    const slots_total = Number(body.slots_total ?? 1);
+    const slots_total = Number(body.slots_total ?? 0);
 
-    if (!title || !campus_location || !start_time || !end_time) {
-      return NextResponse.json({ error: "Missing required shift fields" }, { status: 400 });
+    if (vendor_id && !UUID_REGEX.test(vendor_id)) {
+      return NextResponse.json({ error: "Invalid vendor_id" }, { status: 400 });
+    }
+
+    const fields = validateShift({
+      title,
+      campus_location,
+      start_time,
+      end_time,
+      pay_per_student,
+      slots_total,
+    });
+    if (Object.keys(fields).length > 0) {
+      return NextResponse.json({ error: firstError(fields), fields }, { status: 400 });
     }
 
     const checkin_otp = randomOtp();
@@ -69,9 +82,10 @@ export async function POST(req: Request) {
     `;
 
     const shift = shiftRows[0];
-    const workerPayTotal = pay_per_student * slots_total;
-    const platformFee = Math.round(workerPayTotal * 0.1 * 100) / 100;
-    const totalAmount = workerPayTotal + platformFee;
+    const escrow = computeEscrow(pay_per_student, slots_total);
+    const workerPayTotal = escrow.workerSubtotal;
+    const platformFee = escrow.platformFee;
+    const totalAmount = escrow.total;
     const reference = `NOVACSHIFT${Date.now()}${Math.floor(1000 + Math.random() * 9000)}`;
 
     let vendorEmail = "vendor@oau.edu.ng";

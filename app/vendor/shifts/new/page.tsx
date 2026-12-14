@@ -1,39 +1,66 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { apiCreateShift, getUser, saveCheckoutUrl } from "@/lib/api";
+import { apiCreateShift, getUser, saveCheckoutUrl, User } from "@/lib/api";
+import { computeEscrow, FieldErrors, MAX_SLOTS, MIN_PAY_PER_STUDENT, MIN_SLOTS, validateShift } from "@/lib/validation";
+import { formatNaira } from "@/lib/format";
+import { AppHeader } from "@/app/_components/AppHeader";
+import { Field, inputClass, inputStateClass } from "@/app/_components/Field";
+import { StatusPill } from "@/app/_components/StatusPill";
 
 export default function CreateShiftPage() {
-  const user = typeof window !== "undefined" ? getUser() : null;
+  const [mounted, setMounted] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [campusLocation, setCampusLocation] = useState("");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
-  const [payPerStudent, setPayPerStudent] = useState("");
-  const [slotsTotal, setSlotsTotal] = useState("");
+  const [payPerStudent, setPayPerStudent] = useState("4000");
+  const [slotsTotal, setSlotsTotal] = useState("10");
+
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
 
+  useEffect(() => {
+    setUser(getUser());
+    setMounted(true);
+  }, []);
+
   function toIso(value: string): string {
-    return new Date(value).toISOString();
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? "" : d.toISOString();
   }
+
+  const parsedPay = Number(payPerStudent);
+  const parsedSlots = Number(slotsTotal);
+  const escrow = computeEscrow(
+    Number.isFinite(parsedPay) && parsedPay > 0 ? parsedPay : 0,
+    Number.isFinite(parsedSlots) && parsedSlots > 0 ? parsedSlots : 0
+  );
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     if (!user) return setError("Please sign in as a vendor first.");
-    if (!title.trim()) return setError("Title is required.");
-    if (!campusLocation.trim()) return setError("Campus location is required.");
-    if (!startTime || !endTime) return setError("Select start and end times.");
-    if (new Date(endTime) <= new Date(startTime)) return setError("End time must be after start time.");
-    const pay = Number(payPerStudent);
-    const slots = Number(slotsTotal);
-    if (!Number.isFinite(pay) || pay < 0) return setError("Pay per student must be a non-negative number.");
-    if (!Number.isInteger(slots) || slots < 1) return setError("Slots total must be at least 1.");
+
+    const startIso = toIso(startTime);
+    const endIso = toIso(endTime);
+    const errors = validateShift({
+      title,
+      campus_location: campusLocation,
+      start_time: startIso,
+      end_time: endIso,
+      pay_per_student: parsedPay,
+      slots_total: parsedSlots,
+    });
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
 
     setBusy(true);
     try {
@@ -42,10 +69,10 @@ export default function CreateShiftPage() {
         title: title.trim(),
         description: description.trim(),
         campus_location: campusLocation.trim(),
-        start_time: toIso(startTime),
-        end_time: toIso(endTime),
-        pay_per_student: pay,
-        slots_total: slots,
+        start_time: startIso,
+        end_time: endIso,
+        pay_per_student: parsedPay,
+        slots_total: parsedSlots,
       });
       const id = data.shift?.id ?? data.shift_id ?? null;
       if (id && data.checkout_url) {
@@ -60,123 +87,237 @@ export default function CreateShiftPage() {
     }
   }
 
+  if (!mounted) {
+    return (
+      <div className="min-h-screen bg-stone-50">
+        <AppHeader />
+        <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 text-sm text-slate-500">Loading...</main>
+      </div>
+    );
+  }
+
   if (!user) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-100 p-4">
-        <div className="w-full max-w-md rounded-xl bg-white p-6 text-center shadow">
-          <p className="text-gray-700">Please sign in as a vendor.</p>
-          <Link href="/auth" className="mt-4 block rounded-lg bg-blue-600 px-4 py-2 font-medium text-white">
-            Go to login
-          </Link>
-        </div>
-      </main>
+      <div className="min-h-screen bg-stone-50">
+        <AppHeader />
+        <main className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
+          <div className="w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+            <h1 className="text-2xl font-extrabold text-emerald-950">Sign in to post a shift</h1>
+            <p className="mt-2 text-base text-slate-600">
+              You need a vendor account to create shifts and fund Novac escrow.
+            </p>
+            <Link
+              href="/auth"
+              className="mt-6 inline-flex w-full justify-center rounded-xl bg-emerald-900 px-5 py-3 text-base font-bold text-white hover:bg-emerald-800"
+            >
+              Go to login
+            </Link>
+          </div>
+        </main>
+      </div>
     );
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-100 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow">
-        <h1 className="text-xl font-bold text-gray-900">Post a New Shift</h1>
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <label className="block">
-            <span className="text-sm font-medium text-gray-700">Title</span>
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium text-gray-700">Description</span>
-            <input
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium text-gray-700">Campus location</span>
-            <input
-              value={campusLocation}
-              onChange={(e) => setCampusLocation(e.target.value)}
-              required
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
-            />
-          </label>
-          <div className="flex gap-2">
-            <label className="block flex-1">
-              <span className="text-sm font-medium text-gray-700">Start time</span>
-              <input
-                type="datetime-local"
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-                required
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
-              />
-            </label>
-            <label className="block flex-1">
-              <span className="text-sm font-medium text-gray-700">End time</span>
-              <input
-                type="datetime-local"
-                value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
-                required
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
-              />
-            </label>
-          </div>
-          <div className="flex gap-2">
-            <label className="block flex-1">
-              <span className="text-sm font-medium text-gray-700">Pay per student</span>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={payPerStudent}
-                onChange={(e) => setPayPerStudent(e.target.value)}
-                required
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
-              />
-            </label>
-            <label className="block flex-1">
-              <span className="text-sm font-medium text-gray-700">Slots total</span>
-              <input
-                type="number"
-                min="1"
-                step="1"
-                value={slotsTotal}
-                onChange={(e) => setSlotsTotal(e.target.value)}
-                required
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
-              />
-            </label>
-          </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-lg bg-blue-600 py-2 font-medium text-white disabled:opacity-50"
-          >
-            {busy ? "Creating..." : "Create shift"}
-          </button>
-        </form>
+    <div className="min-h-screen bg-stone-50">
+      <AppHeader
+        name={user.full_name}
+        roleLabel="Verified Event Vendor"
+        links={[
+          { href: "/vendor", label: "Overview" },
+          { href: "/vendor/shifts/new", label: "Post shift" },
+        ]}
+      />
 
-        {createdId && checkoutUrl && (
-          <div className="mt-6 rounded-lg bg-green-50 p-4 text-sm">
-            <p className="font-medium text-green-800">Shift created. Novac checkout:</p>
-            <button
-              onClick={() => window.open(checkoutUrl, "_blank")}
-              className="mt-2 w-full rounded-lg bg-green-600 py-2 font-medium text-white"
-            >
-              Open Novac checkout
-            </button>
-            <Link href="/vendor" className="mt-2 block text-center text-blue-600 underline">
-              Back to vendor dashboard
-            </Link>
+      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-emerald-950">Post a Convocation Shift</h1>
+            <p className="mt-1 text-base text-slate-600">
+              Define the role, schedule, and student pay. Funds lock in Novac escrow until check-out OTP verification.
+            </p>
           </div>
-        )}
-      </div>
-    </main>
+          <Link href="/vendor" className="text-sm font-semibold text-emerald-900 hover:underline">
+            ← Back to dashboard
+          </Link>
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-12">
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="space-y-5 rounded-3xl border border-slate-200 bg-white p-7 shadow-sm lg:col-span-7"
+          >
+            <Field label="Shift title" htmlFor="shift-title" error={fieldErrors.title} hint="At least 5 characters">
+              <input
+                id="shift-title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Convocation Canopy & Chair Setup"
+                required
+                className={`${inputClass} ${inputStateClass(fieldErrors.title, title.trim().length >= 5)}`}
+              />
+            </Field>
+
+            <Field label="Role description (optional)" htmlFor="shift-desc">
+              <textarea
+                id="shift-desc"
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="What students will do on site, dress code, or reporting contact."
+                className={`${inputClass} ${inputStateClass()}`}
+              />
+            </Field>
+
+            <Field label="Campus location" htmlFor="shift-location" error={fieldErrors.campus_location}>
+              <input
+                id="shift-location"
+                value={campusLocation}
+                onChange={(e) => setCampusLocation(e.target.value)}
+                placeholder="Oduduwa Hall Car Park, OAU"
+                required
+                className={`${inputClass} ${inputStateClass(fieldErrors.campus_location, campusLocation.trim().length > 0)}`}
+              />
+            </Field>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Start time" htmlFor="shift-start" error={fieldErrors.start_time}>
+                <input
+                  id="shift-start"
+                  type="datetime-local"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  required
+                  className={`${inputClass} ${inputStateClass(fieldErrors.start_time)}`}
+                />
+              </Field>
+              <Field label="End time" htmlFor="shift-end" error={fieldErrors.end_time}>
+                <input
+                  id="shift-end"
+                  type="datetime-local"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  required
+                  className={`${inputClass} ${inputStateClass(fieldErrors.end_time)}`}
+                />
+              </Field>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label="Pay per student (₦)"
+                htmlFor="shift-pay"
+                error={fieldErrors.pay_per_student}
+                hint={`Minimum ₦${MIN_PAY_PER_STUDENT.toLocaleString("en-NG")}`}
+              >
+                <input
+                  id="shift-pay"
+                  type="number"
+                  min={MIN_PAY_PER_STUDENT}
+                  step="100"
+                  value={payPerStudent}
+                  onChange={(e) => setPayPerStudent(e.target.value)}
+                  required
+                  className={`${inputClass} tabular ${inputStateClass(fieldErrors.pay_per_student)}`}
+                />
+              </Field>
+
+              <Field
+                label="Total student slots"
+                htmlFor="shift-slots"
+                error={fieldErrors.slots_total}
+                hint={`${MIN_SLOTS} to ${MAX_SLOTS} students`}
+              >
+                <input
+                  id="shift-slots"
+                  type="number"
+                  min={MIN_SLOTS}
+                  max={MAX_SLOTS}
+                  step="1"
+                  value={slotsTotal}
+                  onChange={(e) => setSlotsTotal(e.target.value)}
+                  required
+                  className={`${inputClass} tabular ${inputStateClass(fieldErrors.slots_total)}`}
+                />
+              </Field>
+            </div>
+
+            {error && (
+              <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full rounded-xl bg-emerald-900 py-3.5 text-base font-bold text-white transition-colors duration-150 hover:bg-emerald-800 disabled:opacity-50"
+            >
+              {busy ? "Creating shift & escrow session..." : "Create shift & proceed to Novac"}
+            </button>
+          </form>
+
+          {/* Live Payout & Escrow Calculator */}
+          <aside className="space-y-5 lg:col-span-5">
+            <div className="rounded-3xl bg-emerald-950 p-7 text-white shadow-sm">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold">Live Novac Escrow Summary</h2>
+                <StatusPill status="HELD" />
+              </div>
+              <p className="mt-1.5 text-sm text-emerald-200/85">
+                Calculated automatically from student pay and headcount.
+              </p>
+
+              <dl className="mt-6 space-y-3 border-t border-emerald-800/80 pt-5 text-sm">
+                <div className="flex items-center justify-between">
+                  <dt className="text-emerald-100/85">
+                    Worker Subtotal ({Number.isFinite(parsedSlots) && parsedSlots > 0 ? parsedSlots : 0} ×{" "}
+                    {formatNaira(Number.isFinite(parsedPay) && parsedPay > 0 ? parsedPay : 0)})
+                  </dt>
+                  <dd className="tabular font-bold text-white">{formatNaira(escrow.workerSubtotal)}</dd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <dt className="text-emerald-100/85">Platform Escrow Fee (10%)</dt>
+                  <dd className="tabular font-bold text-white">{formatNaira(escrow.platformFee)}</dd>
+                </div>
+                <div className="flex items-baseline justify-between border-t border-emerald-800/80 pt-4">
+                  <dt className="text-base font-bold text-emerald-200">Total Novac Checkout</dt>
+                  <dd className="tabular text-3xl font-extrabold tracking-tight text-emerald-300">
+                    {formatNaira(escrow.total)}
+                  </dd>
+                </div>
+              </dl>
+
+              <p className="mt-5 text-[13px] leading-relaxed text-emerald-200/80">
+                4-digit check-in and check-out OTPs are generated immediately. Funds release to each student&apos;s wallet only after on-site check-out OTP confirmation.
+              </p>
+            </div>
+
+            {createdId && checkoutUrl && (
+              <div className="rounded-3xl border border-emerald-300 bg-emerald-50 p-6">
+                <p className="text-base font-bold text-emerald-950">Shift draft created</p>
+                <p className="mt-1 text-sm text-emerald-900/80">
+                  Fund the escrow via Novac to move this shift to <strong>Funded · Open</strong> on the student marketplace.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => window.open(checkoutUrl, "_blank")}
+                  className="mt-4 w-full rounded-xl bg-emerald-600 py-3 text-base font-bold text-white transition-colors duration-150 hover:bg-emerald-500"
+                >
+                  Open Novac checkout →
+                </button>
+                <Link
+                  href="/vendor"
+                  className="mt-3 block text-center text-sm font-semibold text-emerald-900 underline"
+                >
+                  Return to vendor dashboard
+                </Link>
+              </div>
+            )}
+          </aside>
+        </div>
+      </main>
+    </div>
   );
 }

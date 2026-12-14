@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { UUID_REGEX, validateOtp } from "@/lib/validation";
 
 export async function POST(
   req: Request,
@@ -10,8 +11,12 @@ export async function POST(
     const body = await req.json();
     const otp = String(body.otp ?? "").trim();
 
-    if (!otp) {
-      return NextResponse.json({ error: "otp is required" }, { status: 400 });
+    if (!UUID_REGEX.test(assignmentId)) {
+      return NextResponse.json({ error: "Invalid assignment id" }, { status: 400 });
+    }
+    const otpError = validateOtp(otp);
+    if (otpError) {
+      return NextResponse.json({ error: otpError }, { status: 400 });
     }
 
     const rows = await sql`
@@ -25,7 +30,12 @@ export async function POST(
     if (rows.length === 0) {
       return NextResponse.json({ error: "Assignment not found" }, { status: 404 });
     }
-
+    if (rows[0].status === "CHECKED_IN") {
+      return NextResponse.json({ error: "You are already checked in" }, { status: 409 });
+    }
+    if (rows[0].status === "COMPLETED") {
+      return NextResponse.json({ error: "This shift is already completed" }, { status: 409 });
+    }
     if (rows[0].checkin_otp !== otp) {
       return NextResponse.json({ error: "Invalid check-in OTP" }, { status: 400 });
     }
@@ -33,9 +43,12 @@ export async function POST(
     const updated = await sql`
       UPDATE shift_assignments
       SET status = 'CHECKED_IN', checked_in_at = now()
-      WHERE id = ${assignmentId}
+      WHERE id = ${assignmentId} AND status = 'CONFIRMED'
       RETURNING id, shift_id, student_id, status, checked_in_at
     `;
+    if (updated.length === 0) {
+      return NextResponse.json({ error: "This assignment can no longer be checked in" }, { status: 409 });
+    }
 
     return NextResponse.json({ assignment: updated[0] });
   } catch (err) {
