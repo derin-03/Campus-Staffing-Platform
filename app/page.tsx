@@ -36,9 +36,9 @@ const STEPS = [
     ),
   },
   {
-    title: "Finish the job, get paid",
+    title: "Finish the job, cash out fast",
     detail:
-      "When you are done, the business gives you a second code. Enter it and your pay lands in your wallet straight away.",
+      "When you are done, enter the second 4-digit code. Your pay lands in your wallet and withdraws straight to Novac Customer App, OPay, or any Nigerian bank.",
     icon: (
       <path d="M5 13l4 4 10-11" strokeLinecap="round" strokeLinejoin="round" />
     ),
@@ -74,8 +74,12 @@ const FAQS = [
     a: "It is a short code the business gives you in person. One code when you arrive and one when you finish. It proves you were really there.",
   },
   {
+    q: "How do I withdraw my money?",
+    a: "Tap Withdraw on your dashboard to send your earnings straight to your Novac Customer App (instant, zero fee), OPay, PalmPay, Moniepoint, Kuda, or any Nigerian bank account.",
+  },
+  {
     q: "Does it cost anything?",
-    a: "Not for students. Businesses pay the job cost plus a 10% fee to Stint.",
+    a: "Not for students. Businesses pay once via Novac Split Settlement, which automatically splits Stint's 10% fee and holds the student payout pool safely.",
   },
 ];
 

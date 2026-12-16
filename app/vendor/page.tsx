@@ -359,6 +359,42 @@ export default function VendorDashboard() {
                           {shift.checkout_otp && <OtpDigits code={shift.checkout_otp} label="Check-out code" />}
                         </div>
                       )}
+
+                      {isFunded && (
+                        <div className="mt-4 flex items-center justify-between gap-2 rounded-full bg-[#F4F7F9] px-4 py-2 text-xs">
+                          <span className="font-bold text-[#1A1D2E]/70">Novac Split Settlement</span>
+                          <span className="font-bold text-[#35ACBE]">
+                            {shift.split_code ? `Active · ${shift.split_code.slice(-6)}` : "Active · 90/10 split"}
+                          </span>
+                        </div>
+                      )}
+
+                      {shift.roster && shift.roster.length > 0 && (
+                        <div className="mt-5 rounded-[28px] bg-[#F4F7F9] p-4">
+                          <div className="flex items-center justify-between px-1">
+                            <p className="text-xs font-bold text-[#1A1D2E]">
+                              Booked students ({shift.roster.length})
+                            </p>
+                            <span className="text-[11px] font-semibold text-[#1A1D2E]/50">Live attendance</span>
+                          </div>
+                          <ul className="mt-2.5 space-y-2">
+                            {shift.roster.map((m) => (
+                              <li
+                                key={m.assignment_id}
+                                className="flex items-center justify-between gap-2 rounded-full bg-white px-4 py-2 text-xs"
+                              >
+                                <div className="min-w-0">
+                                  <p className="truncate font-bold text-[#1A1D2E]">{m.full_name}</p>
+                                  <p className="truncate text-[11px] text-[#1A1D2E]/55">
+                                    {[m.matric_number, m.phone].filter(Boolean).join(" · ")}
+                                  </p>
+                                </div>
+                                <StatusPill status={m.status} />
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
 
                     {!isFunded && checkoutUrl && (

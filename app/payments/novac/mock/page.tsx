@@ -82,7 +82,7 @@ function MockNovacContent() {
         <div className="bg-[#1A1D2E] p-8 text-[#F9FAFB]">
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-[#7DE2DF]">
-              Secure payment
+              Novac Split Settlement
             </span>
             <StatusPill status={done ? "HELD" : "DRAFT"} />
           </div>
@@ -160,7 +160,7 @@ function MockNovacContent() {
           )}
 
           <p className="mt-4 text-center text-[13px] text-[#1A1D2E]/55">
-            We hold this money safely. Students are paid from it as they finish.
+            Powered by Novac Split Settlement: 10% Stint fee splits automatically while student pay stays held safely until each student finishes.
           </p>
         </div>
       </div>

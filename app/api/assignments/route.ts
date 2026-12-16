@@ -19,7 +19,8 @@ export async function GET(req: Request) {
 
     const studentRows = await sql`
       SELECT id, full_name, email, role, matric_number, verification_status,
-             wallet_balance::float AS wallet_balance
+             wallet_balance::float AS wallet_balance,
+             bank_code, bank_name, account_number, account_name
       FROM users
       WHERE id = ${studentId}
       LIMIT 1
@@ -48,8 +49,27 @@ export async function GET(req: Request) {
       ORDER BY a.created_at DESC
     `;
 
+    const payouts = await sql`
+      SELECT
+        id,
+        student_id,
+        amount::float AS amount,
+        bank_code,
+        bank_name,
+        account_number,
+        account_name,
+        reference,
+        provider,
+        status,
+        created_at
+      FROM payouts
+      WHERE student_id = ${studentId}
+      ORDER BY created_at DESC
+      LIMIT 30
+    `;
+
     return NextResponse.json(
-      { student: studentRows[0], assignments },
+      { student: studentRows[0], assignments, payouts },
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (err) {

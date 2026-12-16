@@ -37,7 +37,7 @@ async function main() {
     `;
     const vendorId = vendorRows[0].id;
 
-    await sql`
+    const seededShifts = await sql`
       INSERT INTO shifts (
         vendor_id, title, description, campus_location,
         start_time, end_time, pay_per_student, slots_total, slots_filled,
@@ -71,8 +71,26 @@ async function main() {
         '7305',
         '2648'
       )
+      RETURNING id, pay_per_student::float AS pay_per_student, slots_total
     `;
-    console.log("Seeded 2 sample campus gigs.");
+
+    for (const s of seededShifts) {
+      const workerTotal = s.pay_per_student * s.slots_total;
+      const platformFee = Math.round(workerTotal * 0.1 * 100) / 100;
+      const totalAmount = workerTotal + platformFee;
+      const ref = `NOVACSEED${Date.now()}${Math.floor(1000 + Math.random() * 9000)}`;
+      await sql`
+        INSERT INTO escrow_ledger (
+          shift_id, vendor_id, reference, worker_pay_total, platform_fee, total_amount,
+          released_amount, split_configured, status
+        )
+        VALUES (
+          ${s.id}, ${vendorId}, ${ref}, ${workerTotal}, ${platformFee}, ${totalAmount},
+          0, true, 'HELD'
+        )
+      `;
+    }
+    console.log("Seeded 2 sample campus gigs with Novac split-settlement ledger rows.");
   } else {
     console.log(`Shifts table already has ${existing[0].count} rows; skipping seed.`);
   }

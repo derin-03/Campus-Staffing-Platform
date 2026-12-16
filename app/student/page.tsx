@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  apiCancelAssignment,
   apiCheckIn,
   apiCheckOut,
   apiClaimShift,
@@ -12,16 +13,19 @@ import {
   Assignment,
   getToken,
   getUser,
+  Payout,
   setAuth,
   Shift,
   StudentProfile,
   User,
 } from "@/lib/api";
-import { validateOtp } from "@/lib/validation";
+import { maskAccountNumber } from "@/lib/banks";
+import { validateOtp, MIN_WITHDRAWAL_AMOUNT } from "@/lib/validation";
 import { formatNaira, formatTimeRange } from "@/lib/format";
 import { AppHeader } from "@/app/_components/AppHeader";
 import { AppFooter } from "@/app/_components/AppFooter";
 import { StatusPill } from "@/app/_components/StatusPill";
+import { WithdrawModal } from "@/app/_components/WithdrawModal";
 
 export default function StudentDashboard() {
   const router = useRouter();
@@ -29,6 +33,7 @@ export default function StudentDashboard() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [payouts, setPayouts] = useState<Payout[]>([]);
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +41,9 @@ export default function StudentDashboard() {
   const [lastPayout, setLastPayout] = useState<number | null>(null);
 
   const [claimingId, setClaimingId] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [gigQuery, setGigQuery] = useState("");
   const [otpInputs, setOtpInputs] = useState<Record<string, string>>({});
   const [otpErrors, setOtpErrors] = useState<Record<string, string | null>>({});
   const [otpBusyId, setOtpBusyId] = useState<string | null>(null);
@@ -50,6 +58,7 @@ export default function StudentDashboard() {
         const data = await apiListAssignments(currentUser.id);
         setProfile(data.student);
         setAssignments(data.assignments);
+        setPayouts(data.payouts ?? []);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load student dashboard");
@@ -89,6 +98,22 @@ export default function StudentDashboard() {
       setError(err instanceof Error ? err.message : "Could not book this gig");
     } finally {
       setClaimingId(null);
+    }
+  }
+
+  async function handleCancel(assignment: Assignment) {
+    if (!user) return;
+    setError(null);
+    setBanner(null);
+    setCancellingId(assignment.id);
+    try {
+      await apiCancelAssignment(assignment.id);
+      setBanner(`Cancelled your spot on "${assignment.title}". The spot is now open for another student.`);
+      await loadAll(user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not cancel booking");
+    } finally {
+      setCancellingId(null);
     }
   }
 
@@ -182,6 +207,39 @@ export default function StudentDashboard() {
   const claimedShiftIds = new Set(assignments.map((a) => a.shift_id));
   const completedCount = assignments.filter((a) => a.status === "COMPLETED").length;
   const marketplaceShifts = shifts.filter((s) => s.status === "FUNDED_OPEN");
+  const normalizedQuery = gigQuery.trim().toLowerCase();
+  const filteredShifts = normalizedQuery
+    ? marketplaceShifts.filter(
+        (s) =>
+          s.title.toLowerCase().includes(normalizedQuery) ||
+          s.campus_location.toLowerCase().includes(normalizedQuery) ||
+          (s.description ?? "").toLowerCase().includes(normalizedQuery)
+      )
+    : marketplaceShifts;
+
+  const activityItems = [
+    ...assignments
+      .filter((a) => a.status === "COMPLETED")
+      .map((a) => ({
+        id: `earn-${a.id}`,
+        kind: "credit" as const,
+        title: a.title,
+        subtitle: "Gig payout added to wallet",
+        amount: a.pay_per_student,
+        date: a.checked_out_at || a.created_at,
+      })),
+    ...payouts.map((p) => ({
+      id: `payout-${p.id}`,
+      kind: "debit" as const,
+      title: `Sent to ${p.bank_name}`,
+      subtitle: `${maskAccountNumber(p.account_number)} · ${p.reference}`,
+      amount: p.amount,
+      date: p.created_at,
+    })),
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  const hasSavedBank = Boolean(profile?.bank_name && profile?.account_number);
+  const canWithdraw = walletBalance >= MIN_WITHDRAWAL_AMOUNT;
 
   return (
     <div className="min-h-screen bg-[#F9FAFB]">
@@ -191,6 +249,7 @@ export default function StudentDashboard() {
         links={[
           { href: "#my-shifts", label: "My jobs" },
           { href: "#marketplace", label: "Find jobs" },
+          { href: "#wallet-activity", label: "Activity" },
         ]}
       />
 
@@ -253,11 +312,28 @@ export default function StudentDashboard() {
                 {formatNaira(walletBalance)}
               </p>
               <p className="mt-2 text-sm text-[#F9FAFB]/75">
-                Your pay lands here the moment you finish a job.
+                {hasSavedBank
+                  ? `Payout account: ${profile?.bank_name} (${maskAccountNumber(profile?.account_number)})`
+                  : "Cash out instantly to Novac Customer App, OPay, or any Nigerian bank."}
               </p>
             </div>
-            <div className="rounded-full bg-white/[0.06] px-4 py-2 text-center text-xs font-medium text-[#7DE2DF]">
-              Paid instantly. No waiting.
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setWithdrawOpen(true)}
+                className="btn-laguna flex-1 px-5 py-3 text-sm"
+              >
+                {canWithdraw ? "Withdraw to Novac / Bank" : "Set up Novac App / Bank"}
+              </button>
+              {hasSavedBank && canWithdraw && (
+                <button
+                  type="button"
+                  onClick={() => setWithdrawOpen(true)}
+                  className="btn-surface px-4 py-3 text-xs"
+                >
+                  Change bank
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -368,6 +444,18 @@ export default function StudentDashboard() {
                             {otpErr}
                           </p>
                         )}
+                        {isConfirmed && (
+                          <div className="mt-3 flex justify-end">
+                            <button
+                              type="button"
+                              disabled={cancellingId === a.id}
+                              onClick={() => handleCancel(a)}
+                              className="text-xs font-semibold text-[#1A1D2E]/55 transition-colors hover:text-red-600 disabled:opacity-50"
+                            >
+                              {cancellingId === a.id ? "Cancelling..." : "Cancel spot"}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -385,7 +473,7 @@ export default function StudentDashboard() {
 
         {/* Open Gigs Marketplace */}
         <section id="marketplace" className="mt-14 scroll-mt-24">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D2E]">
                 Open gigs
@@ -394,18 +482,30 @@ export default function StudentDashboard() {
                 Every job below is already paid for. Pick one, book your spot, and show up.
               </p>
             </div>
-            <span className="tabular rounded-full bg-[#7DE2DF]/30 px-4 py-1.5 text-xs font-bold text-[#1A1D2E]">
-              {marketplaceShifts.length} open now
-            </span>
+            <div className="flex items-center gap-3">
+              <input
+                type="search"
+                value={gigQuery}
+                onChange={(e) => setGigQuery(e.target.value)}
+                placeholder="Search title or place..."
+                aria-label="Search open gigs"
+                className="w-52 rounded-full border-0 bg-white px-4 py-2 text-sm text-[#1A1D2E] shadow-sm placeholder:text-[#1A1D2E]/40 focus:outline-none focus:ring-4 focus:ring-[#7DE2DF]/50"
+              />
+              <span className="tabular shrink-0 rounded-full bg-[#7DE2DF]/30 px-4 py-1.5 text-xs font-bold text-[#1A1D2E]">
+                {filteredShifts.length} open now
+              </span>
+            </div>
           </div>
 
-          {marketplaceShifts.length === 0 ? (
+          {filteredShifts.length === 0 ? (
             <div className="mt-5 rounded-[48px] bg-white p-10 text-center text-base text-[#1A1D2E]/60 shadow-[0_8px_24px_-12px_rgba(26,29,46,0.05)]">
-              No open gigs right now. Check back soon!
+              {normalizedQuery
+                ? `No open gigs match "${gigQuery}".`
+                : "No open gigs right now. Check back soon!"}
             </div>
           ) : (
             <div className="mt-5 grid gap-6 md:grid-cols-2">
-              {marketplaceShifts.map((shift) => {
+              {filteredShifts.map((shift) => {
                 const filled = shift.slots_filled ?? 0;
                 const remaining = Math.max(0, shift.slots_total - filled);
                 const isFull = remaining === 0;
@@ -487,7 +587,80 @@ export default function StudentDashboard() {
             </div>
           )}
         </section>
+
+        {/* Wallet Activity & Withdrawal Receipts */}
+        <section id="wallet-activity" className="mt-14 scroll-mt-24">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D2E]">
+                Wallet activity
+              </h2>
+              <p className="mt-1 text-sm text-[#1A1D2E]/60">
+                Every gig payout and withdrawal to your Novac Customer App, OPay, or bank.
+              </p>
+            </div>
+            <span className="tabular rounded-full bg-[#F4F7F9] px-4 py-1.5 text-xs font-bold text-[#1A1D2E]/70">
+              {activityItems.length} {activityItems.length === 1 ? "entry" : "entries"}
+            </span>
+          </div>
+
+          {activityItems.length === 0 ? (
+            <div className="mt-5 rounded-[48px] bg-white p-9 text-center text-sm text-[#1A1D2E]/60 shadow-[0_8px_24px_-12px_rgba(26,29,46,0.05)]">
+              Your gig earnings and withdrawals will show up here.
+            </div>
+          ) : (
+            <div className="mt-5 overflow-hidden rounded-[40px] bg-white shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)]">
+              <ul className="divide-y divide-[#1A1D2E]/[0.06]">
+                {activityItems.map((item) => (
+                  <li key={item.id} className="flex items-center justify-between gap-4 px-6 py-4 sm:px-8">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-[#1A1D2E]">{item.title}</p>
+                      <p className="truncate text-xs text-[#1A1D2E]/55">{item.subtitle}</p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p
+                        className={`tabular text-base font-extrabold ${
+                          item.kind === "credit" ? "text-[#35ACBE]" : "text-[#1A1D2E]"
+                        }`}
+                      >
+                        {item.kind === "credit" ? "+" : "-"}
+                        {formatNaira(item.amount)}
+                      </p>
+                      <p className="text-[11px] font-medium text-[#1A1D2E]/45">
+                        {new Date(item.date).toLocaleDateString("en-NG", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
       </main>
+      <WithdrawModal
+        open={withdrawOpen}
+        onClose={() => setWithdrawOpen(false)}
+        studentId={user.id}
+        studentName={displayName}
+        walletBalance={walletBalance}
+        profile={profile}
+        onSuccess={({ newBalance, updatedProfile, message }) => {
+          setBanner(message);
+          if (typeof newBalance === "number") {
+            setProfile((prev) => (prev ? { ...prev, wallet_balance: newBalance } : prev));
+            const updatedUser = { ...user, wallet_balance: newBalance };
+            setUser(updatedUser);
+            setAuth(updatedUser, getToken() ?? user.id);
+          }
+          if (updatedProfile) {
+            setProfile(updatedProfile);
+          }
+          loadAll(user);
+        }}
+      />
       <AppFooter />
     </div>
   );

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { getRequestUser } from "@/lib/auth-server";
 import { UUID_REGEX, validateOtp } from "@/lib/validation";
 
 export async function POST(
@@ -18,6 +19,8 @@ export async function POST(
     if (otpError) {
       return NextResponse.json({ error: otpError }, { status: 400 });
     }
+
+    const caller = await getRequestUser(req);
 
     const rows = await sql`
       SELECT
@@ -38,6 +41,9 @@ export async function POST(
     }
 
     const record = rows[0];
+    if (caller && caller.id !== record.student_id) {
+      return NextResponse.json({ error: "This booking belongs to another student" }, { status: 403 });
+    }
     if (record.status === "CONFIRMED") {
       return NextResponse.json({ error: "Check in before checking out" }, { status: 409 });
     }
