@@ -5,12 +5,14 @@ export const PHONE_REGEX = /^0(70|80|81|90|91)\d{8}$/;
 export const MATRIC_REGEX = /^[A-Za-z]{2,4}\/\d{4}\/\d{3,4}$/;
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const OTP_REGEX = /^\d{4}$/;
+export const ACCOUNT_NUMBER_REGEX = /^\d{10}$/;
 export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const MIN_NAME_LENGTH = 3;
 export const MIN_PASSWORD_LENGTH = 6;
 export const MIN_TITLE_LENGTH = 5;
 export const MIN_PAY_PER_STUDENT = 1000;
+export const MIN_WITHDRAWAL_AMOUNT = 500;
 export const MIN_SLOTS = 1;
 export const MAX_SLOTS = 100;
 export const PLATFORM_FEE_RATE = 0.1;
@@ -33,7 +35,7 @@ export function normalizeMatric(matric: string): string {
 export function validateMatric(matric: string): string | null {
   const value = matric.trim();
   if (!value) return "Matric number is required for students.";
-  if (!MATRIC_REGEX.test(value)) return "Use the OAU format, e.g. CSC/2022/084.";
+  if (!MATRIC_REGEX.test(value)) return "Use your matric format, e.g. CSC/2022/084.";
   return null;
 }
 
@@ -100,7 +102,7 @@ export function validateShift(input: ShiftFields): FieldErrors {
     errors.title = `Title must be at least ${MIN_TITLE_LENGTH} characters.`;
   }
   if (!input.campus_location.trim()) {
-    errors.campus_location = "Campus location is required.";
+    errors.campus_location = "Location is required.";
   }
 
   const start = new Date(input.start_time);
@@ -129,7 +131,38 @@ export function validateShift(input: ShiftFields): FieldErrors {
 }
 
 export function validateOtp(otp: string): string | null {
-  if (!OTP_REGEX.test(otp)) return "OTP must be exactly 4 digits.";
+  if (!OTP_REGEX.test(otp)) return "Enter a 4-digit code.";
+  return null;
+}
+
+export interface BankAccountFields {
+  bank_code: string;
+  bank_name: string;
+  account_number: string;
+  account_name: string;
+}
+
+export function validateBankAccount(input: BankAccountFields): FieldErrors {
+  const errors: FieldErrors = {};
+  if (!input.bank_code.trim() || !input.bank_name.trim()) {
+    errors.bank_code = "Choose where you want your money sent.";
+  }
+  if (!ACCOUNT_NUMBER_REGEX.test(input.account_number.trim())) {
+    errors.account_number = "Enter a 10-digit account number (digits only).";
+  }
+  if (input.account_name.trim().length < 2) {
+    errors.account_name = "Enter the name on the account.";
+  }
+  return errors;
+}
+
+export function validateWithdrawalAmount(amount: number, availableBalance: number): string | null {
+  if (!Number.isFinite(amount) || amount < MIN_WITHDRAWAL_AMOUNT) {
+    return `Minimum withdrawal is ₦${MIN_WITHDRAWAL_AMOUNT.toLocaleString("en-NG")}.`;
+  }
+  if (amount > availableBalance) {
+    return `You only have ₦${availableBalance.toLocaleString("en-NG")} available to withdraw.`;
+  }
   return null;
 }
 

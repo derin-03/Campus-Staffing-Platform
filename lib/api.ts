@@ -9,6 +9,17 @@ export interface User {
   wallet_balance?: number | string;
 }
 
+export interface RosterMember {
+  assignment_id: string;
+  student_id: string;
+  full_name: string;
+  matric_number: string | null;
+  phone: string | null;
+  status: "CONFIRMED" | "CHECKED_IN" | "COMPLETED" | string;
+  checked_in_at: string | null;
+  checked_out_at: string | null;
+}
+
 export interface Shift {
   id: string;
   title: string;
@@ -30,6 +41,9 @@ export interface Shift {
   total_amount?: number;
   released_amount?: number;
   escrow_remaining?: number;
+  split_code?: string | null;
+  split_configured?: boolean;
+  roster?: RosterMember[];
 }
 
 export interface Assignment {
@@ -54,6 +68,24 @@ export interface StudentProfile {
   matric_number: string | null;
   verification_status: string;
   wallet_balance: number;
+  bank_code?: string | null;
+  bank_name?: string | null;
+  account_number?: string | null;
+  account_name?: string | null;
+}
+
+export interface Payout {
+  id: string;
+  student_id: string;
+  amount: number;
+  bank_code: string;
+  bank_name: string;
+  account_number: string;
+  account_name: string;
+  reference: string;
+  provider: string;
+  status: string;
+  created_at: string;
 }
 
 export interface CreateShiftInput {
@@ -109,6 +141,7 @@ function headers(): Record<string, string> {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
+    cache: "no-store",
     ...init,
     headers: { ...headers(), ...(init?.headers || {}) },
   });
@@ -187,9 +220,45 @@ export function getCheckoutUrl(shiftId: string): string | null {
 
 export async function apiListAssignments(
   studentId: string
-): Promise<{ student: StudentProfile; assignments: Assignment[] }> {
-  return request<{ student: StudentProfile; assignments: Assignment[] }>(
+): Promise<{ student: StudentProfile; assignments: Assignment[]; payouts: Payout[] }> {
+  return request<{ student: StudentProfile; assignments: Assignment[]; payouts: Payout[] }>(
     `/api/assignments?student_id=${encodeURIComponent(studentId)}`
+  );
+}
+
+export async function apiCancelAssignment(assignmentId: string): Promise<{ cancelled: boolean }> {
+  return request<{ cancelled: boolean }>(`/api/assignments/${encodeURIComponent(assignmentId)}/cancel`, {
+    method: "POST",
+  });
+}
+
+export async function apiSaveBankAccount(input: {
+  student_id: string;
+  bank_code: string;
+  bank_name: string;
+  account_number: string;
+  account_name: string;
+}): Promise<{ student: StudentProfile }> {
+  return request<{ student: StudentProfile }>("/api/student/bank", {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function apiWithdraw(input: {
+  student_id: string;
+  amount: number;
+  bank_code?: string;
+  bank_name?: string;
+  account_number?: string;
+  account_name?: string;
+}): Promise<{ payout: Payout; new_wallet_balance: number; mode: "novac_live" | "novac_sandbox" }> {
+  return request<{ payout: Payout; new_wallet_balance: number; mode: "novac_live" | "novac_sandbox" }>(
+    "/api/student/withdraw",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    }
   );
 }
 

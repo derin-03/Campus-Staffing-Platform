@@ -1,46 +1,46 @@
 const STATUS_STYLES: Record<string, { label: string; className: string; dot: string }> = {
   DRAFT: {
-    label: "Awaiting payment",
+    label: "Waiting for payment",
     className: "bg-amber-100/80 text-amber-900",
     dot: "bg-amber-500",
   },
   FUNDED_OPEN: {
-    label: "Funded · Open",
+    label: "Open for students",
     className: "bg-[#7DE2DF]/35 text-[#1A1D2E]",
     dot: "bg-[#35ACBE]",
   },
   HELD: {
-    label: "Held in escrow",
+    label: "Money held safely",
     className: "bg-[#1A1D2E] text-[#F9FAFB]",
     dot: "bg-[#7DE2DF]",
   },
   PARTIALLY_RELEASED: {
-    label: "Disbursing escrow",
+    label: "Paying out",
     className: "bg-[#35ACBE]/20 text-[#1A1D2E]",
     dot: "bg-[#35ACBE]",
   },
   RELEASED: {
-    label: "Escrow settled",
+    label: "All paid out",
     className: "bg-[#35ACBE] text-white",
     dot: "bg-[#7DE2DF]",
   },
   CONFIRMED: {
-    label: "Slot confirmed",
+    label: "Spot booked",
     className: "bg-[#1A1D2E]/[0.06] text-[#1A1D2E]",
     dot: "bg-[#1A1D2E]/50",
   },
   CHECKED_IN: {
-    label: "Checked in",
+    label: "Working",
     className: "bg-[#7DE2DF]/35 text-[#1A1D2E]",
     dot: "bg-[#35ACBE]",
   },
   COMPLETED: {
-    label: "Completed",
+    label: "Paid",
     className: "bg-[#35ACBE] text-white",
     dot: "bg-white",
   },
   FULL: {
-    label: "Fully staffed",
+    label: "Full",
     className: "bg-[#1A1D2E]/[0.06] text-[#1A1D2E]/70",
     dot: "bg-[#1A1D2E]/40",
   },

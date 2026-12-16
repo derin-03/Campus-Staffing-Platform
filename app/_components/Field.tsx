@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const inputClass =
-  "mt-1.5 block w-full rounded-full border-0 bg-[#F4F7F9] px-5 py-3 text-base text-[#1A1D2E] placeholder:text-[#1A1D2E]/40 transition-all duration-200 focus:bg-white focus:outline-none focus:ring-4";
+  "mt-1.5 block w-full rounded-full border-0 bg-[#F4F7F9] px-5 py-3 text-base text-[#1A1D2E] placeholder:text-[#1A1D2E]/40 transition-[background-color,box-shadow] duration-200 focus:bg-white focus:outline-none focus:ring-4";
 
 export function inputStateClass(error?: string | null, valid?: boolean) {
   if (error) return "bg-red-50/70 ring-2 ring-red-400/70 focus:ring-red-200";
