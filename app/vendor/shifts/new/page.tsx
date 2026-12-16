@@ -166,7 +166,7 @@ export default function CreateShiftPage() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="space-y-5 rounded-[48px] bg-white p-8 shadow-[0_14px_40px_-14px_rgba(26,29,46,0.08)] sm:p-10 lg:col-span-7"
+            className="space-y-5 rounded-[32px] bg-white p-6 shadow-[0_14px_40px_-14px_rgba(26,29,46,0.08)] sm:rounded-[44px] sm:p-10 lg:col-span-7"
           >
             <Field label="Job title" htmlFor="shift-title" error={fieldErrors.title} hint="At least 5 characters">
               <input
@@ -279,7 +279,7 @@ export default function CreateShiftPage() {
           </form>
 
           <aside className="space-y-6 lg:col-span-5">
-            <div className="rounded-[48px] bg-[#1A1D2E] p-8 text-[#F9FAFB] shadow-[0_16px_40px_-14px_rgba(26,29,46,0.25)]">
+            <div className="rounded-[32px] bg-[#1A1D2E] p-6 text-[#F9FAFB] shadow-[0_16px_40px_-14px_rgba(26,29,46,0.25)] sm:rounded-[44px] sm:p-8">
               <div className="flex items-center justify-between gap-2">
                 <span className="rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-[#7DE2DF]">
                   Money held for this job
@@ -299,7 +299,7 @@ export default function CreateShiftPage() {
                   <dd className="tabular font-bold text-[#F9FAFB]">{formatNaira(escrow.workerSubtotal)}</dd>
                 </div>
                 <div className="flex items-center justify-between rounded-full bg-white/[0.06] px-5 py-3">
-                  <dt className="text-[#F9FAFB]/75">Stint fee (10%)</dt>
+                  <dt className="text-[#F9FAFB]/75">CampusShift fee (10%)</dt>
                   <dd className="tabular font-bold text-[#7DE2DF]">{formatNaira(escrow.platformFee)}</dd>
                 </div>
                 <div className="flex items-baseline justify-between rounded-full bg-white/10 px-5 py-4">

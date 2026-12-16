@@ -19,7 +19,7 @@ const STEPS = [
   {
     title: "A business posts a job",
     detail:
-      "They say what the job is, how many students they need and what each one earns. Then they pay once. Stint holds that money safely.",
+      "They say what the job is, how many students they need and what each one earns. Then they pay once. CampusShift holds that money safely.",
     icon: (
       <path d="M12 5v14M5 12h14" strokeLinecap="round" strokeLinejoin="round" />
     ),
@@ -67,7 +67,7 @@ const PERKS = [
 const FAQS = [
   {
     q: "How do I know I will get paid?",
-    a: "The business has to pay before a job is shown to students. The money is held by Stint and only released to you when you finish.",
+    a: "The business has to pay before a job is shown to students. The money is held by CampusShift and only released to you when you finish.",
   },
   {
     q: "What is the 4-digit code?",
@@ -79,7 +79,7 @@ const FAQS = [
   },
   {
     q: "Does it cost anything?",
-    a: "Not for students. Businesses pay once via Novac Split Settlement, which automatically splits Stint's 10% fee and holds the student payout pool safely.",
+    a: "Not for students. Businesses pay once via Novac Split Settlement, which automatically splits CampusShift's 10% fee and holds the student payout pool safely.",
   },
 ];
 
@@ -95,6 +95,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-white text-[#1A1D2E]">
       <AppHeader
+        variant="hero"
         links={[
           { href: "#how-it-works", label: "How it works" },
           { href: "#who-its-for", label: "Who it's for" },
@@ -104,7 +105,7 @@ export default function HomePage() {
 
       <main>
         {/* HERO */}
-        <section className="aurora-bg relative -mt-24 overflow-hidden px-4 pb-24 pt-40 text-center text-white sm:px-6">
+        <section className="aurora-bg relative -mt-20 overflow-hidden px-4 pb-20 pt-32 text-center text-white sm:-mt-24 sm:px-6 sm:pb-24 sm:pt-40">
           <div aria-hidden="true" className="grid-bg pointer-events-none absolute inset-0" />
           <div
             aria-hidden="true"
@@ -132,15 +133,15 @@ export default function HomePage() {
               <span className="text-gradient">Get paid on the spot.</span>
             </h1>
 
-            <p className="enter-fade enter-delay-2 mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-white/75 sm:text-xl">
-              Stint links students with short paid jobs from local businesses. The money is locked safely before you start, and it lands in your wallet the moment you finish.
+            <p className="enter-fade enter-delay-2 mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/75 sm:mt-7 sm:text-xl">
+              CampusShift links students with short paid jobs from local businesses. The money is locked safely before you start, and it lands in your wallet the moment you finish.
             </p>
 
-            <div className="enter-fade enter-delay-3 mt-10 flex flex-wrap items-center justify-center gap-4">
-              <Link href="/auth?mode=register&role=STUDENT" className="btn-laguna px-8 py-4 text-base">
+            <div className="enter-fade enter-delay-3 mt-8 flex flex-col items-center justify-center gap-3 sm:mt-10 sm:flex-row sm:gap-4">
+              <Link href="/auth?mode=register&role=STUDENT" className="btn-laguna w-full px-8 py-4 text-base sm:w-auto">
                 Find a gig
               </Link>
-              <Link href="/auth?mode=register&role=VENDOR" className="btn-surface px-8 py-4 text-base">
+              <Link href="/auth?mode=register&role=VENDOR" className="btn-surface w-full px-8 py-4 text-base sm:w-auto">
                 Hire students
               </Link>
             </div>
@@ -170,7 +171,7 @@ export default function HomePage() {
         </section>
 
         {/* HOW IT WORKS */}
-        <section id="how-it-works" className="relative scroll-mt-24 px-4 py-24 sm:px-6">
+        <section id="how-it-works" className="relative scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24">
           <div aria-hidden="true" className="dot-bg pointer-events-none absolute inset-0 opacity-60" />
           <div className="relative mx-auto max-w-6xl">
             <Reveal className="mx-auto max-w-2xl text-center">
@@ -178,15 +179,15 @@ export default function HomePage() {
               <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">
                 Three simple steps
               </h2>
-              <p className="mt-4 text-lg text-[#1A1D2E]/65">
+              <p className="mt-4 text-base text-[#1A1D2E]/65 sm:text-lg">
                 No complicated sign-up. Here is everything that happens from job post to payday.
               </p>
             </Reveal>
 
-            <div className="mt-14 grid gap-6 md:grid-cols-3">
+            <div className="mt-10 grid gap-5 sm:mt-14 sm:gap-6 md:grid-cols-3">
               {STEPS.map((s, i) => (
                 <Reveal key={s.title} delay={i * 120}>
-                  <article className="group relative h-full rounded-[40px] bg-white p-8 shadow-[0_16px_44px_-16px_rgba(26,29,46,0.14)] ring-1 ring-[#1A1D2E]/5 transition-transform duration-300 hover:-translate-y-2">
+                  <article className="group relative h-full rounded-[32px] bg-white p-6 shadow-[0_16px_44px_-16px_rgba(26,29,46,0.14)] ring-1 ring-[#1A1D2E]/5 transition-transform duration-300 hover:-translate-y-2 sm:rounded-[40px] sm:p-8">
                     <span className="tabular absolute right-7 top-6 text-6xl font-extrabold text-[#7DE2DF]/40">
                       {i + 1}
                     </span>
@@ -203,16 +204,16 @@ export default function HomePage() {
         </section>
 
         {/* WHY */}
-        <section className="aurora-bg relative overflow-hidden px-4 py-24 text-white sm:px-6">
+        <section className="aurora-bg relative overflow-hidden px-4 py-16 text-white sm:px-6 sm:py-24">
           <div aria-hidden="true" className="grid-bg pointer-events-none absolute inset-0 opacity-60" />
           <div className="relative mx-auto max-w-6xl">
             <Reveal className="max-w-2xl">
-              <p className="text-sm font-bold text-[#7DE2DF]">Why Stint</p>
+              <p className="text-sm font-bold text-[#7DE2DF]">Why CampusShift</p>
               <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">
                 Built so nobody gets cheated
               </h2>
             </Reveal>
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
               {PERKS.map((p, i) => (
                 <Reveal key={p.title} delay={i * 90}>
                   <div className="h-full rounded-[32px] bg-white/[0.07] p-7 ring-1 ring-white/15 backdrop-blur transition-colors duration-300 hover:bg-white/[0.12]">
@@ -227,7 +228,7 @@ export default function HomePage() {
         </section>
 
         {/* WHO IT'S FOR */}
-        <section id="who-its-for" className="scroll-mt-24 px-4 py-24 sm:px-6">
+        <section id="who-its-for" className="scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24">
           <div className="mx-auto max-w-6xl">
             <Reveal className="mx-auto max-w-2xl text-center">
               <p className="text-sm font-bold text-[#35ACBE]">Who it's for</p>
@@ -236,9 +237,9 @@ export default function HomePage() {
               </h2>
             </Reveal>
 
-            <div className="mt-12 grid gap-7 lg:grid-cols-2">
+            <div className="mt-10 grid gap-6 sm:mt-12 sm:gap-7 lg:grid-cols-2">
               <Reveal>
-                <div className="flex h-full flex-col justify-between rounded-[48px] bg-[#7DE2DF]/25 p-9 sm:p-11">
+                <div className="flex h-full flex-col justify-between rounded-[36px] bg-[#7DE2DF]/25 p-7 sm:rounded-[48px] sm:p-11">
                   <div>
                     <span className="inline-flex rounded-full bg-white px-4 py-1.5 text-xs font-bold">
                       I'm a student
@@ -264,7 +265,7 @@ export default function HomePage() {
               </Reveal>
 
               <Reveal delay={120}>
-                <div className="flex h-full flex-col justify-between rounded-[48px] bg-[#1A1D2E] p-9 text-white sm:p-11">
+                <div className="flex h-full flex-col justify-between rounded-[36px] bg-[#1A1D2E] p-7 text-white sm:rounded-[48px] sm:p-11">
                   <div>
                     <span className="inline-flex rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-[#7DE2DF]">
                       I run a business
@@ -293,7 +294,7 @@ export default function HomePage() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="scroll-mt-24 bg-[#F4F7F9] px-4 py-24 sm:px-6">
+        <section id="faq" className="scroll-mt-24 bg-[#F4F7F9] px-4 py-16 sm:px-6 sm:py-24">
           <div className="mx-auto max-w-4xl">
             <Reveal>
               <h2 className="text-center text-3xl font-extrabold tracking-tight sm:text-4xl">
@@ -319,22 +320,22 @@ export default function HomePage() {
         </section>
 
         {/* FINAL CTA */}
-        <section className="px-4 py-20 sm:px-6">
+        <section className="px-4 py-16 sm:px-6 sm:py-20">
           <Reveal>
-            <div className="aurora-bg relative mx-auto max-w-5xl overflow-hidden rounded-[56px] px-8 py-16 text-center text-white sm:py-20">
+            <div className="aurora-bg relative mx-auto max-w-5xl overflow-hidden rounded-[36px] px-6 py-12 text-center text-white sm:rounded-[56px] sm:px-8 sm:py-20">
               <div aria-hidden="true" className="grid-bg pointer-events-none absolute inset-0" />
               <div className="relative">
                 <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
                   Ready for your first gig?
                 </h2>
-                <p className="mx-auto mt-4 max-w-xl text-lg text-white/70">
+                <p className="mx-auto mt-4 max-w-xl text-base text-white/70 sm:text-lg">
                   It takes a minute to sign up. Your first payday could be this weekend.
                 </p>
-                <div className="mt-9 flex flex-wrap justify-center gap-4">
-                  <Link href="/auth?mode=register" className="btn-laguna px-8 py-4 text-base">
+                <div className="mt-8 flex flex-col justify-center gap-3 sm:mt-9 sm:flex-row sm:gap-4">
+                  <Link href="/auth?mode=register" className="btn-laguna w-full px-8 py-4 text-base sm:w-auto">
                     Create free account
                   </Link>
-                  <Link href="/auth" className="btn-surface px-8 py-4 text-base">
+                  <Link href="/auth" className="btn-surface w-full px-8 py-4 text-base sm:w-auto">
                     Log in
                   </Link>
                 </div>
@@ -347,7 +348,7 @@ export default function HomePage() {
       {/* FOOTER */}
       <footer className="bg-[#1A1D2E] px-4 pb-10 pt-14 text-white sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 md:flex-row md:items-start">
-          <div className="text-center md:text-left">
+          <div className="flex flex-col items-center text-center md:items-start md:text-left">
             <Logo tone="light" />
             <p className="mt-3 max-w-xs text-sm text-white/60">
               Campus gigs, paid instantly. Money held safely until the job is done.

@@ -1,9 +1,9 @@
-# Stint
+# CampusShift
 
 **Short campus gigs. Instant student pay.**  
 Built by **Team Xception**.
 
-Stint connects verified university students with local businesses and event organizers who need extra hands for a few hours.
+CampusShift connects verified university students with local businesses and event organizers who need extra hands for a few hours.
 
 ## How it works
 

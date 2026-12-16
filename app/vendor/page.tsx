@@ -173,7 +173,7 @@ export default function VendorDashboard() {
         ]}
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight text-[#1A1D2E]">Your jobs</h1>
@@ -206,8 +206,8 @@ export default function VendorDashboard() {
         )}
 
         {/* Top KPI Summary Capsule Cards */}
-        <section className="enter-fade mt-8 grid gap-5 sm:grid-cols-3">
-          <div className="rounded-[48px] bg-[#1A1D2E] p-8 text-[#F9FAFB] shadow-[0_16px_40px_-14px_rgba(26,29,46,0.22)]">
+        <section className="enter-fade mt-8 grid gap-4 sm:grid-cols-3 sm:gap-5">
+          <div className="rounded-[32px] bg-[#1A1D2E] p-6 text-[#F9FAFB] shadow-[0_16px_40px_-14px_rgba(26,29,46,0.22)] sm:rounded-[44px] sm:p-8">
             <div className="flex items-center justify-between gap-2">
               <span className="rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-[#7DE2DF]">
                 Money held for jobs
@@ -222,7 +222,7 @@ export default function VendorDashboard() {
             </p>
           </div>
 
-          <div className="rounded-[48px] bg-white p-8 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)]">
+          <div className="rounded-[32px] bg-white p-6 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)] sm:rounded-[44px] sm:p-8">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#1A1D2E]/60">Paid to students</span>
               <StatusPill status="COMPLETED" />
@@ -235,7 +235,7 @@ export default function VendorDashboard() {
             </p>
           </div>
 
-          <div className="rounded-[48px] bg-white p-8 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)]">
+          <div className="rounded-[32px] bg-white p-6 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)] sm:rounded-[44px] sm:p-8">
             <p className="text-xs font-bold text-[#1A1D2E]/60">Spots filled</p>
             <p className="tabular mt-4 text-3xl font-extrabold tracking-tight text-[#1A1D2E] sm:text-4xl">
               {totalSlotsFilled}{" "}
@@ -302,7 +302,7 @@ export default function VendorDashboard() {
                 return (
                   <article
                     key={shift.id}
-                    className="flex flex-col justify-between rounded-[48px] bg-white p-8 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)]"
+                    className="flex flex-col justify-between rounded-[32px] bg-white p-6 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)] sm:rounded-[44px] sm:p-8"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3">
@@ -354,7 +354,7 @@ export default function VendorDashboard() {
                       </div>
 
                       {(shift.checkin_otp || shift.checkout_otp) && (
-                        <div className="mt-5 grid grid-cols-2 gap-3">
+                        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                           {shift.checkin_otp && <OtpDigits code={shift.checkin_otp} label="Check-in code" />}
                           {shift.checkout_otp && <OtpDigits code={shift.checkout_otp} label="Check-out code" />}
                         </div>

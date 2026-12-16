@@ -9,9 +9,9 @@ const sans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Stint: campus gigs, paid instantly",
+  title: "CampusShift — Campus gigs, paid instantly",
   description:
-    "Stint connects students with short paid jobs. The money is locked safely before the job starts and lands in your wallet the moment you finish.",
+    "CampusShift connects students with short paid jobs. The money is locked safely before the job starts and lands in your wallet the moment you finish.",
 };
 
 export default function RootLayout({

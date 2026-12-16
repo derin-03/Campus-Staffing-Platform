@@ -15,26 +15,26 @@ function Phase({ n, children }: { n: 0 | 1 | 2; children: React.ReactNode }) {
 
 export function HeroScene() {
   return (
-    <div className="relative mx-auto mt-16 h-[440px] w-full max-w-4xl" aria-label="Animated example of a job from start to payment">
-      {/* Floating chips */}
-      <div className="chip-float-a absolute left-0 top-10 hidden rounded-2xl bg-white/10 px-4 py-3 text-left text-sm text-white ring-1 ring-white/15 backdrop-blur sm:block">
+    <div className="relative mx-auto mt-12 h-[410px] w-full max-w-4xl sm:mt-16 sm:h-[440px]" aria-label="Animated example of a job from start to payment">
+      {/* Floating chips (desktop only so they never collide with the phone on tablets) */}
+      <div className="chip-float-a absolute left-0 top-10 hidden rounded-2xl bg-white/10 px-4 py-3 text-left text-sm text-white ring-1 ring-white/15 backdrop-blur lg:block">
         <p className="text-xs font-semibold text-[#7DE2DF]">Step 1</p>
         <p className="font-bold">Business pays first</p>
         <p className="tabular text-white/70">₦44,000 held safely</p>
       </div>
-      <div className="chip-float-b absolute right-0 top-24 hidden rounded-2xl bg-white/10 px-4 py-3 text-left text-sm text-white ring-1 ring-white/15 backdrop-blur sm:block">
+      <div className="chip-float-b absolute right-0 top-24 hidden rounded-2xl bg-white/10 px-4 py-3 text-left text-sm text-white ring-1 ring-white/15 backdrop-blur lg:block">
         <p className="text-xs font-semibold text-[#7DE2DF]">Step 2</p>
         <p className="font-bold">You show up</p>
         <p className="text-white/70">Enter the 4-digit code</p>
       </div>
-      <div className="chip-float-c absolute bottom-10 left-6 hidden rounded-2xl bg-white/10 px-4 py-3 text-left text-sm text-white ring-1 ring-white/15 backdrop-blur sm:block">
+      <div className="chip-float-c absolute bottom-10 left-6 hidden rounded-2xl bg-white/10 px-4 py-3 text-left text-sm text-white ring-1 ring-white/15 backdrop-blur lg:block">
         <p className="text-xs font-semibold text-[#7DE2DF]">Step 3</p>
         <p className="font-bold">Job done, you're paid</p>
         <p className="tabular text-white/70">+₦4,000 in your wallet</p>
       </div>
 
       {/* Phone */}
-      <div className="phone-bob absolute left-1/2 top-0 w-[300px] -translate-x-1/2">
+      <div className="phone-bob absolute left-1/2 top-0 w-[min(300px,calc(100vw-2.5rem))] -translate-x-1/2">
         <div className="rounded-[44px] bg-white p-5 text-left shadow-[0_40px_80px_-20px_rgba(0,0,0,0.55)] ring-8 ring-[#1A1D2E]/60">
           <div className="mx-auto mb-4 h-1.5 w-16 rounded-full bg-[#1A1D2E]/10" />
 

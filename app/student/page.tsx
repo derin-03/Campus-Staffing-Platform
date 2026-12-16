@@ -253,10 +253,10 @@ export default function StudentDashboard() {
         ]}
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
         {/* Top Student Identity & Live Wallet Capsule Cards */}
-        <section className="enter-fade grid gap-6 lg:grid-cols-12">
-          <div className="flex flex-col justify-between rounded-[48px] bg-white p-8 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)] sm:p-9 lg:col-span-7">
+        <section className="enter-fade grid gap-5 sm:gap-6 lg:grid-cols-12">
+          <div className="flex flex-col justify-between rounded-[32px] bg-white p-6 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)] sm:rounded-[44px] sm:p-9 lg:col-span-7">
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-2 rounded-full bg-[#7DE2DF]/30 px-4 py-1.5 text-xs font-bold text-[#1A1D2E]">
@@ -291,7 +291,7 @@ export default function StudentDashboard() {
 
           <div
             key={lastPayout ? `paid-${walletBalance}` : "wallet"}
-            className={`flex flex-col justify-between rounded-[48px] bg-[#1A1D2E] p-8 text-[#F9FAFB] shadow-[0_16px_40px_-14px_rgba(26,29,46,0.25)] sm:p-9 lg:col-span-5 ${
+            className={`flex flex-col justify-between rounded-[32px] bg-[#1A1D2E] p-6 text-[#F9FAFB] shadow-[0_16px_40px_-14px_rgba(26,29,46,0.25)] sm:rounded-[44px] sm:p-9 lg:col-span-5 ${
               lastPayout ? "wallet-flash" : ""
             }`}
           >
@@ -383,7 +383,7 @@ export default function StudentDashboard() {
                 return (
                   <article
                     key={a.id}
-                    className="flex flex-col justify-between rounded-[48px] bg-white p-8 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)]"
+                    className="flex flex-col justify-between rounded-[32px] bg-white p-6 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)] sm:rounded-[44px] sm:p-8"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3">
@@ -482,14 +482,14 @@ export default function StudentDashboard() {
                 Every job below is already paid for. Pick one, book your spot, and show up.
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex w-full items-center gap-2.5 sm:w-auto sm:gap-3">
               <input
                 type="search"
                 value={gigQuery}
                 onChange={(e) => setGigQuery(e.target.value)}
                 placeholder="Search title or place..."
                 aria-label="Search open gigs"
-                className="w-52 rounded-full border-0 bg-white px-4 py-2 text-sm text-[#1A1D2E] shadow-sm placeholder:text-[#1A1D2E]/40 focus:outline-none focus:ring-4 focus:ring-[#7DE2DF]/50"
+                className="min-w-0 flex-1 rounded-full border-0 bg-white px-4 py-2 text-sm text-[#1A1D2E] shadow-sm placeholder:text-[#1A1D2E]/40 focus:outline-none focus:ring-4 focus:ring-[#7DE2DF]/50 sm:w-56 sm:flex-none"
               />
               <span className="tabular shrink-0 rounded-full bg-[#7DE2DF]/30 px-4 py-1.5 text-xs font-bold text-[#1A1D2E]">
                 {filteredShifts.length} open now
@@ -517,7 +517,7 @@ export default function StudentDashboard() {
                 return (
                   <article
                     key={shift.id}
-                    className="flex flex-col justify-between rounded-[48px] bg-white p-8 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)] transition-transform duration-300 hover:-translate-y-1"
+                    className="flex flex-col justify-between rounded-[32px] bg-white p-6 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)] transition-transform duration-300 hover:-translate-y-1 sm:rounded-[44px] sm:p-8"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3">

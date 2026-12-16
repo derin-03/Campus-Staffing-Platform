@@ -78,8 +78,8 @@ function MockNovacContent() {
         <Logo tone="dark" />
       </div>
 
-      <div className="enter-fade w-full max-w-md overflow-hidden rounded-[48px] bg-white shadow-[0_18px_48px_-14px_rgba(26,29,46,0.1)]">
-        <div className="bg-[#1A1D2E] p-8 text-[#F9FAFB]">
+      <div className="enter-fade w-full max-w-md overflow-hidden rounded-[32px] bg-white shadow-[0_18px_48px_-14px_rgba(26,29,46,0.1)] sm:rounded-[44px]">
+        <div className="bg-[#1A1D2E] p-6 text-[#F9FAFB] sm:p-8">
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-[#7DE2DF]">
               Novac Split Settlement
@@ -96,7 +96,7 @@ function MockNovacContent() {
           )}
         </div>
 
-        <div className="p-8">
+        <div className="p-6 sm:p-8">
           {details ? (
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between text-[#1A1D2E]/70">
@@ -106,7 +106,7 @@ function MockNovacContent() {
                 <dd className="tabular font-bold text-[#1A1D2E]">{formatNaira(details.worker_pay_total)}</dd>
               </div>
               <div className="flex justify-between text-[#1A1D2E]/70">
-                <dt>Stint fee (10%)</dt>
+                <dt>CampusShift fee (10%)</dt>
                 <dd className="tabular font-bold text-[#35ACBE]">{formatNaira(details.platform_fee)}</dd>
               </div>
               <div className="mt-3 flex justify-between rounded-full bg-[#F4F7F9] px-5 py-3 text-base font-extrabold text-[#1A1D2E]">
@@ -160,12 +160,12 @@ function MockNovacContent() {
           )}
 
           <p className="mt-4 text-center text-[13px] text-[#1A1D2E]/55">
-            Powered by Novac Split Settlement: 10% Stint fee splits automatically while student pay stays held safely until each student finishes.
+            Powered by Novac Split Settlement: 10% CampusShift fee splits automatically while student pay stays held safely until each student finishes.
           </p>
         </div>
       </div>
       <p className="mt-6 text-xs font-semibold text-[#1A1D2E]/45">
-        Stint · Built by <span className="text-[#35ACBE]">Team Xception</span>
+        CampusShift · Built by <span className="text-[#35ACBE]">Team Xception</span>
       </p>
     </main>
   );

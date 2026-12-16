@@ -175,7 +175,7 @@ function AuthFormContent() {
   return (
     <main className="min-h-screen bg-[#F9FAFB] p-4 sm:p-6 lg:grid lg:grid-cols-12 lg:gap-6">
       {/* Left Brand Panel — Deep Capsule Curve */}
-      <section className="relative flex flex-col justify-between overflow-hidden rounded-[48px] bg-[#1A1D2E] p-8 text-[#F9FAFB] shadow-[0_20px_50px_-15px_rgba(26,29,46,0.28)] sm:p-12 lg:col-span-5">
+      <section className="relative flex flex-col justify-between overflow-hidden rounded-[32px] bg-[#1A1D2E] p-7 text-[#F9FAFB] shadow-[0_20px_50px_-15px_rgba(26,29,46,0.28)] sm:rounded-[48px] sm:p-12 lg:col-span-5">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_85%_60%_at_15%_0%,rgba(125,226,223,0.24),transparent_70%)]"
@@ -210,14 +210,14 @@ function AuthFormContent() {
             <span className="font-bold text-[#7DE2DF]">One 4-digit code</span>
           </div>
           <p className="pt-3 text-xs font-semibold text-[#F9FAFB]/50">
-            Stint · Built by <span className="text-[#7DE2DF]">Team Xception</span>
+            CampusShift · Built by <span className="text-[#7DE2DF]">Team Xception</span>
           </p>
         </div>
       </section>
 
       {/* Right Auth Card — Borderless Capsule Surface */}
-      <section className="mt-6 flex items-center justify-center lg:col-span-7 lg:mt-0 lg:p-6">
-        <div className="enter-fade w-full max-w-md rounded-[48px] bg-white p-7 shadow-[0_14px_40px_-14px_rgba(26,29,46,0.08)] sm:p-10">
+      <section className="mt-5 flex items-center justify-center lg:col-span-7 lg:mt-0 lg:p-6">
+        <div className="enter-fade w-full max-w-md rounded-[32px] bg-white p-6 shadow-[0_14px_40px_-14px_rgba(26,29,46,0.08)] sm:rounded-[48px] sm:p-10">
           {existingUser && (
             <div className="mb-6 flex items-center justify-between gap-3 rounded-full bg-[#7DE2DF]/25 px-5 py-3 text-sm">
               <div className="min-w-0">
