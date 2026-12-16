@@ -82,12 +82,12 @@ function MockNovacContent() {
         <div className="bg-[#1A1D2E] p-8 text-[#F9FAFB]">
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-[#7DE2DF]">
-              Novac Escrow Checkout
+              Secure payment
             </span>
             <StatusPill status={done ? "HELD" : "DRAFT"} />
           </div>
           <p className="tabular mt-4 text-4xl font-extrabold tracking-tight">
-            {details ? formatNaira(details.total_amount) : "Escrow Payment"}
+            {details ? formatNaira(details.total_amount) : "Job Payment"}
           </p>
           {details && (
             <p className="mt-1.5 text-sm text-[#F9FAFB]/75">
@@ -101,12 +101,12 @@ function MockNovacContent() {
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between text-[#1A1D2E]/70">
                 <dt>
-                  Worker pool ({details.slots_total} × {formatNaira(details.pay_per_student)})
+                  Money for the workers ({details.slots_total} × {formatNaira(details.pay_per_student)})
                 </dt>
                 <dd className="tabular font-bold text-[#1A1D2E]">{formatNaira(details.worker_pay_total)}</dd>
               </div>
               <div className="flex justify-between text-[#1A1D2E]/70">
-                <dt>Platform escrow fee (10%)</dt>
+                <dt>Stint fee (10%)</dt>
                 <dd className="tabular font-bold text-[#35ACBE]">{formatNaira(details.platform_fee)}</dd>
               </div>
               <div className="mt-3 flex justify-between rounded-full bg-[#F4F7F9] px-5 py-3 text-base font-extrabold text-[#1A1D2E]">
@@ -120,7 +120,7 @@ function MockNovacContent() {
                 <span className="font-bold text-[#1A1D2E]">Reference:</span> {reference || "—"}
               </p>
               <p>
-                <span className="font-bold text-[#1A1D2E]">Shift ID:</span> {shiftId || "—"}
+                <span className="font-bold text-[#1A1D2E]">Job ID:</span> {shiftId || "-"}
               </p>
             </div>
           )}
@@ -134,14 +134,14 @@ function MockNovacContent() {
           {done ? (
             <div className="mt-6 rounded-[36px] bg-[#7DE2DF]/25 p-6 text-center">
               <p className="text-base font-extrabold text-[#1A1D2E]">
-                Escrow locked! Shift is now live for OAU students.
+                Payment received! Your job is now live for students.
               </p>
-              <p className="mt-1 text-sm text-[#1A1D2E]/70">Redirecting to your Vendor Dashboard...</p>
+              <p className="mt-1 text-sm text-[#1A1D2E]/70">Taking you to your jobs...</p>
               <Link
                 href="/vendor"
                 className="btn-dark mt-4 inline-flex px-6 py-2.5 text-sm"
               >
-                Go to Vendor Dashboard 
+                Go to my jobs 
               </Link>
             </div>
           ) : (
@@ -152,18 +152,21 @@ function MockNovacContent() {
               className="btn-laguna mt-6 w-full py-3.5 text-base disabled:opacity-50"
             >
               {busy
-                ? "Locking funds in escrow..."
+                ? "Paying now..."
                 : details
-                  ? `Confirm Novac Payment (${formatNaira(details.total_amount)})`
-                  : "Confirm Novac Payment"}
+                  ? `Pay ${formatNaira(details.total_amount)}`
+                  : "Pay now"}
             </button>
           )}
 
           <p className="mt-4 text-center text-[13px] text-[#1A1D2E]/55">
-            Funds stay held until each student checks out with your 4-digit OTP.
+            We hold this money safely. Students are paid from it as they finish.
           </p>
         </div>
       </div>
+      <p className="mt-6 text-xs font-semibold text-[#1A1D2E]/45">
+        Stint · Built by <span className="text-[#35ACBE]">Team Xception</span>
+      </p>
     </main>
   );
 }

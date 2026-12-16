@@ -33,7 +33,7 @@ export function normalizeMatric(matric: string): string {
 export function validateMatric(matric: string): string | null {
   const value = matric.trim();
   if (!value) return "Matric number is required for students.";
-  if (!MATRIC_REGEX.test(value)) return "Use the OAU format, e.g. CSC/2022/084.";
+  if (!MATRIC_REGEX.test(value)) return "Use your matric format, e.g. CSC/2022/084.";
   return null;
 }
 
@@ -100,7 +100,7 @@ export function validateShift(input: ShiftFields): FieldErrors {
     errors.title = `Title must be at least ${MIN_TITLE_LENGTH} characters.`;
   }
   if (!input.campus_location.trim()) {
-    errors.campus_location = "Campus location is required.";
+    errors.campus_location = "Location is required.";
   }
 
   const start = new Date(input.start_time);
@@ -129,7 +129,7 @@ export function validateShift(input: ShiftFields): FieldErrors {
 }
 
 export function validateOtp(otp: string): string | null {
-  if (!OTP_REGEX.test(otp)) return "OTP must be exactly 4 digits.";
+  if (!OTP_REGEX.test(otp)) return "Enter a 4-digit code.";
   return null;
 }
 

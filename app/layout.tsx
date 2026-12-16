@@ -9,9 +9,9 @@ const sans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "OAU Campus Staffing",
+  title: "Stint: campus gigs, paid instantly",
   description:
-    "Verified OAU students on demand. Escrow-backed payouts via Novac and instant 4-digit OTP check-out settlement.",
+    "Stint connects students with short paid jobs. The money is locked safely before the job starts and lands in your wallet the moment you finish.",
 };
 
 export default function RootLayout({

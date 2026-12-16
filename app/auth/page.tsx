@@ -180,30 +180,38 @@ function AuthFormContent() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_85%_60%_at_15%_0%,rgba(125,226,223,0.24),transparent_70%)]"
         />
+        <div aria-hidden="true" className="grid-bg pointer-events-none absolute inset-0" />
+        <div
+          aria-hidden="true"
+          className="blob-drift pointer-events-none absolute -bottom-16 -right-16 h-72 w-72 rounded-full bg-[#FFB547]/15 blur-3xl"
+        />
         <div className="relative">
           <Logo tone="light" />
           <h1 className="enter-fade mt-12 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-            Escrow-backed campus shifts for{" "}
-            <span className="text-[#7DE2DF]">OAU convocation week.</span>
+            Short jobs for students.{" "}
+            <span className="text-gradient">Paid on the spot.</span>
           </h1>
           <p className="enter-fade enter-delay-1 mt-4 max-w-md text-base leading-relaxed text-[#F9FAFB]/75">
-            Vendors lock worker pay in Novac escrow up front. Verified OAU students check in and out on site with 4-digit OTP codes for instant wallet payouts.
+            Businesses pay before the job starts, so the money is already safe. Students check in with a 4-digit code, finish the job, and get paid straight away.
           </p>
         </div>
 
         <div className="relative mt-12 space-y-2.5 text-sm">
           <div className="flex items-center justify-between rounded-full bg-white/[0.06] px-5 py-3">
-            <span className="text-[#F9FAFB]/75">Escrow settlement</span>
-            <span className="font-bold text-[#7DE2DF]">Novac Protected</span>
+            <span className="text-[#F9FAFB]/75">Your money</span>
+            <span className="font-bold text-[#7DE2DF]">Held safely</span>
           </div>
           <div className="flex items-center justify-between rounded-full bg-white/[0.06] px-5 py-3">
-            <span className="text-[#F9FAFB]/75">Student verification</span>
-            <span className="font-bold text-[#7DE2DF]">OAU Matric Check</span>
+            <span className="text-[#F9FAFB]/75">Getting paid</span>
+            <span className="font-bold text-[#7DE2DF]">Instant</span>
           </div>
           <div className="flex items-center justify-between rounded-full bg-white/[0.06] px-5 py-3">
-            <span className="text-[#F9FAFB]/75">Workspace access</span>
-            <span className="font-bold text-[#7DE2DF]">Strict Role Isolation</span>
+            <span className="text-[#F9FAFB]/75">Checking in</span>
+            <span className="font-bold text-[#7DE2DF]">One 4-digit code</span>
           </div>
+          <p className="pt-3 text-xs font-semibold text-[#F9FAFB]/50">
+            Stint · Built by <span className="text-[#7DE2DF]">Team Xception</span>
+          </p>
         </div>
       </section>
 
@@ -215,7 +223,7 @@ function AuthFormContent() {
               <div className="min-w-0">
                 <p className="truncate font-bold text-[#1A1D2E]">{existingUser.full_name}</p>
                 <p className="text-xs font-medium text-[#35ACBE]">
-                  {existingUser.role === "STUDENT" ? "OAU Student" : "Event Vendor"}
+                  {existingUser.role === "STUDENT" ? "Student" : "Business"}
                 </p>
               </div>
               <Link
@@ -251,7 +259,7 @@ function AuthFormContent() {
                 mode === "login" ? "text-[#F9FAFB]" : "text-[#1A1D2E]/65 hover:text-[#1A1D2E]"
               }`}
             >
-              Sign in
+              Log in
             </button>
             <button
               type="button"
@@ -265,7 +273,7 @@ function AuthFormContent() {
                 mode === "register" ? "text-[#F9FAFB]" : "text-[#1A1D2E]/65 hover:text-[#1A1D2E]"
               }`}
             >
-              Create account
+              Sign up
             </button>
           </div>
 
@@ -274,7 +282,7 @@ function AuthFormContent() {
               <div>
                 <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D2E]">Welcome back</h2>
                 <p className="mt-1 text-sm text-[#1A1D2E]/60">
-                  Sign in to your vendor or student workspace.
+                  Log in to see your jobs and your money.
                 </p>
               </div>
 
@@ -285,7 +293,7 @@ function AuthFormContent() {
                   autoComplete="email"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="you@oauife.edu.ng"
+                  placeholder="you@example.com"
                   required
                   className={`${inputClass} ${inputStateClass()}`}
                 />
@@ -301,7 +309,7 @@ function AuthFormContent() {
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Enter your password"
                     required
-                    className={`block w-full rounded-full border-0 bg-[#F4F7F9] py-3 pl-5 pr-12 text-base text-[#1A1D2E] placeholder:text-[#1A1D2E]/40 transition-all duration-200 focus:bg-white focus:outline-none focus:ring-4 ${inputStateClass()}`}
+                    className={`block w-full rounded-full border-0 bg-[#F4F7F9] py-3 pl-5 pr-12 text-base text-[#1A1D2E] placeholder:text-[#1A1D2E]/40 transition-[background-color,box-shadow] duration-200 focus:bg-white focus:outline-none focus:ring-4 ${inputStateClass()}`}
                   />
                   <button
                     type="button"
@@ -326,15 +334,15 @@ function AuthFormContent() {
                 disabled={busy}
                 className="btn-laguna w-full py-3.5 text-base disabled:opacity-50"
               >
-                {busy ? "Signing in..." : "Sign in"}
+                {busy ? "Logging in..." : "Log in"}
               </button>
             </form>
           ) : (
             <form onSubmit={handleRegister} className="mt-7 space-y-4" noValidate>
               <div>
-                <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D2E]">Create your account</h2>
+                <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D2E]">Create your free account</h2>
                 <p className="mt-1 text-sm text-[#1A1D2E]/60">
-                  Your account role is fixed so student and vendor workspaces stay secure.
+                  Pick what you are. You can't switch later, so choose carefully.
                 </p>
               </div>
 
@@ -349,15 +357,15 @@ function AuthFormContent() {
                         setRole(r);
                         setError(null);
                       }}
-                      className={`pressable rounded-full px-4 py-3 text-center transition-all ${
+                      className={`pressable rounded-full px-4 py-3 text-center ${
                         role === r
                           ? "bg-[#7DE2DF]/35 text-[#1A1D2E] ring-2 ring-[#35ACBE]"
                           : "bg-[#F4F7F9] text-[#1A1D2E]/65 hover:bg-[#F4F7F9]/80 hover:text-[#1A1D2E]"
                       }`}
                     >
-                      <p className="text-sm font-bold">{r === "STUDENT" ? "OAU Student" : "Event Vendor"}</p>
+                      <p className="text-sm font-bold">{r === "STUDENT" ? "Student" : "Business"}</p>
                       <p className="text-xs text-[#1A1D2E]/60">
-                        {r === "STUDENT" ? "Claim shifts & earn" : "Post & fund shifts"}
+                        {r === "STUDENT" ? "I want to earn" : "I want to hire"}
                       </p>
                     </button>
                   ))}
@@ -370,7 +378,7 @@ function AuthFormContent() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   onBlur={() => markTouched("full_name")}
-                  placeholder={role === "STUDENT" ? "Adebayo Tunde" : "OAU Event Catering"}
+                  placeholder={role === "STUDENT" ? "Adebayo Tunde" : "Tunde's Catering"}
                   required
                   className={`${inputClass} ${inputStateClass(liveNameErr, fullName.trim().length >= 3)}`}
                 />
@@ -383,7 +391,7 @@ function AuthFormContent() {
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   onBlur={() => markTouched("email")}
-                  placeholder={role === "STUDENT" ? "tunde@student.oauife.edu.ng" : "catering@oau.edu.ng"}
+                  placeholder={role === "STUDENT" ? "tunde@example.com" : "hello@mybusiness.com"}
                   required
                   className={`${inputClass} ${inputStateClass(
                     liveEmailErr,
@@ -393,11 +401,11 @@ function AuthFormContent() {
               </Field>
 
               <Field
-                label="Nigerian phone number (11 digits)"
+                label="Phone number (11 digits)"
                 htmlFor="reg-phone"
                 error={livePhoneErr}
                 valid={phoneValid}
-                hint={phoneValid ? "Valid 11-digit Nigerian mobile number." : "Format: 08012345678 (no spaces)"}
+                hint={phoneValid ? "Phone number looks good." : "11 digits, no spaces, e.g. 08012345678"}
               >
                 <input
                   id="reg-phone"
@@ -417,14 +425,14 @@ function AuthFormContent() {
 
               {role === "STUDENT" && (
                 <Field
-                  label="OAU Matric Number"
+                  label="Student matric number"
                   htmlFor="reg-matric"
                   error={liveMatricErr}
                   valid={matricValid}
                   hint={
                     matricValid
-                      ? `Verified format: ${normalizeMatric(matric)}`
-                      : "Format: CSC/2022/084 (auto-uppercased)"
+                      ? `Student ID ready: ${normalizeMatric(matric)}`
+                      : "Your school ID, e.g. CSC/2022/084"
                   }
                 >
                   <input
@@ -457,7 +465,7 @@ function AuthFormContent() {
                     onBlur={() => markTouched("password")}
                     placeholder="Create a password"
                     required
-                    className={`block w-full rounded-full border-0 bg-[#F4F7F9] py-3 pl-5 pr-12 text-base text-[#1A1D2E] placeholder:text-[#1A1D2E]/40 transition-all duration-200 focus:bg-white focus:outline-none focus:ring-4 ${inputStateClass(
+                    className={`block w-full rounded-full border-0 bg-[#F4F7F9] py-3 pl-5 pr-12 text-base text-[#1A1D2E] placeholder:text-[#1A1D2E]/40 transition-[background-color,box-shadow] duration-200 focus:bg-white focus:outline-none focus:ring-4 ${inputStateClass(
                       livePasswordErr,
                       regPassword.length >= 6
                     )}`}
@@ -485,7 +493,7 @@ function AuthFormContent() {
                 disabled={busy}
                 className="btn-laguna w-full py-3.5 text-base disabled:opacity-50"
               >
-                {busy ? "Creating account..." : role === "STUDENT" ? "Create student account" : "Create vendor account"}
+                {busy ? "Creating account..." : role === "STUDENT" ? "Create student account" : "Create business account"}
               </button>
             </form>
           )}

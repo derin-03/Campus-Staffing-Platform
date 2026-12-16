@@ -31,7 +31,7 @@ async function main() {
   if (existing[0].count === 0) {
     const vendorRows = await sql`
       INSERT INTO users (full_name, email, phone, role, verification_status)
-      VALUES ('OAU Convocation Committee', 'convocation@oauife.edu.ng', '08000000001', 'VENDOR', 'VERIFIED')
+      VALUES ('Campus Events Collective', 'events@stint.app', '08000000001', 'VENDOR', 'VERIFIED')
       ON CONFLICT (email) DO UPDATE SET full_name = EXCLUDED.full_name
       RETURNING id
     `;
@@ -45,9 +45,9 @@ async function main() {
       ) VALUES
       (
         ${vendorId},
-        'OAU Convocation Ushering & Guest Protocol',
-        'Assist graduating students, parents, and dignitaries with seating and programme booklets.',
-        'Oduduwa Hall, OAU Campus',
+        'Tech Fair Registration & Guest Welcome',
+        'Welcome attendees at the entrance desk, hand out badges, and guide speakers to the stage area.',
+        'Student Union Building',
         now() + interval '1 day',
         now() + interval '1 day 6 hours',
         5000,
@@ -59,9 +59,9 @@ async function main() {
       ),
       (
         ${vendorId},
-        'Convocation Catering & Refreshment Logistics',
-        'Coordinate VIP refreshment packs and water distribution at the pavilion.',
-        'Amphitheatre, OAU Campus',
+        'Weekend Pop-Up Drink & Snack Stand',
+        'Help set up tables, serve cold drinks and snack packs, and keep the stand tidy.',
+        'Central Campus Lawn',
         now() + interval '2 days',
         now() + interval '2 days 5 hours',
         4500,
@@ -72,7 +72,7 @@ async function main() {
         '2648'
       )
     `;
-    console.log("Seeded 2 sample OAU convocation shifts.");
+    console.log("Seeded 2 sample campus gigs.");
   } else {
     console.log(`Shifts table already has ${existing[0].count} rows; skipping seed.`);
   }

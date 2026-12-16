@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { UUID_REGEX } from "@/lib/validation";
 
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
 // GET /api/assignments?student_id=<uuid>
 // Returns the student's profile (incl. live wallet balance) and their shift assignments.
 // Shift OTPs are deliberately NOT included: students must get them from the vendor on site.
@@ -45,7 +48,10 @@ export async function GET(req: Request) {
       ORDER BY a.created_at DESC
     `;
 
-    return NextResponse.json({ student: studentRows[0], assignments });
+    return NextResponse.json(
+      { student: studentRows[0], assignments },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (err) {
     console.error("GET /api/assignments error:", err);
     return NextResponse.json({ error: "Failed to load assignments" }, { status: 500 });

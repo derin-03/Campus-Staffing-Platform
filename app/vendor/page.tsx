@@ -7,6 +7,7 @@ import { apiListShifts, getCheckoutUrl, getUser, Shift, User } from "@/lib/api";
 import { computeEscrow } from "@/lib/validation";
 import { formatNaira, formatTimeRange } from "@/lib/format";
 import { AppHeader } from "@/app/_components/AppHeader";
+import { AppFooter } from "@/app/_components/AppFooter";
 import { StatusPill } from "@/app/_components/StatusPill";
 
 function OtpDigits({ code, label }: { code: string; label: string }) {
@@ -125,18 +126,27 @@ export default function VendorDashboard() {
         <AppHeader />
         <main className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
           <div className="enter-fade w-full rounded-[48px] bg-white p-9 shadow-[0_14px_40px_-14px_rgba(26,29,46,0.08)]">
-            <h1 className="text-2xl font-extrabold text-[#1A1D2E]">Vendor access required</h1>
+            <h1 className="text-2xl font-extrabold text-[#1A1D2E]">Log in to continue</h1>
             <p className="mt-2 text-base text-[#1A1D2E]/65">
-              Sign in with your vendor account to post shifts, fund Novac escrow, and view on-site OTP codes.
+              Log in with your business account to post jobs and see your check-in codes.
             </p>
-            <Link
-              href="/auth"
-              className="btn-laguna mt-6 inline-flex w-full items-center justify-center px-5 py-3.5 text-base"
-            >
-              Sign in to vendor account
-            </Link>
+            <div className="mt-6 flex flex-col gap-2.5">
+              <Link
+                href="/auth"
+                className="btn-laguna inline-flex w-full items-center justify-center px-5 py-3.5 text-base"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/auth?mode=register&role=VENDOR"
+                className="btn-tonal inline-flex w-full items-center justify-center px-5 py-3 text-sm"
+              >
+                New here? Create a business account
+              </Link>
+            </div>
           </div>
         </main>
+        <AppFooter />
       </div>
     );
   }
@@ -156,19 +166,19 @@ export default function VendorDashboard() {
     <div className="min-h-screen bg-[#F9FAFB]">
       <AppHeader
         name={user.full_name}
-        roleLabel="Verified Event Vendor"
+        roleLabel="Business"
         links={[
-          { href: "/vendor", label: "Overview" },
-          { href: "/vendor/shifts/new", label: "Post shift" },
+          { href: "/vendor", label: "My jobs" },
+          { href: "/vendor/shifts/new", label: "Post a job" },
         ]}
       />
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#1A1D2E]">Vendor Operations</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#1A1D2E]">Your jobs</h1>
             <p className="mt-1 text-base text-[#1A1D2E]/65">
-              Track live escrow deductions, active convocation shifts, and private on-site OTP codes.
+              See who has joined your jobs, how much money is held, and the codes to give students on the day.
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -184,14 +194,14 @@ export default function VendorDashboard() {
               href="/vendor/shifts/new"
               className="btn-laguna px-6 py-2.5 text-sm"
             >
-              + Post a new shift
+              + Post a job
             </Link>
           </div>
         </div>
 
         {verifyingPayment && (
           <div className="mt-6 rounded-full bg-[#7DE2DF]/30 px-6 py-3.5 text-center text-sm font-bold text-[#1A1D2E]">
-            Verifying your Novac escrow payment...
+            Confirming your payment...
           </div>
         )}
 
@@ -200,7 +210,7 @@ export default function VendorDashboard() {
           <div className="rounded-[48px] bg-[#1A1D2E] p-8 text-[#F9FAFB] shadow-[0_16px_40px_-14px_rgba(26,29,46,0.22)]">
             <div className="flex items-center justify-between gap-2">
               <span className="rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-[#7DE2DF]">
-                Remaining in Escrow
+                Money held for jobs
               </span>
               <StatusPill status="HELD" />
             </div>
@@ -208,31 +218,31 @@ export default function VendorDashboard() {
               {formatNaira(totalEscrowRemaining)}
             </p>
             <p className="mt-2 text-xs text-[#F9FAFB]/70">
-              Auto-deducts as each student checks out
+              Goes down as students get paid
             </p>
           </div>
 
           <div className="rounded-[48px] bg-white p-8 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#1A1D2E]/60">Paid Out to Students</span>
+              <span className="text-xs font-bold text-[#1A1D2E]/60">Paid to students</span>
               <StatusPill status="COMPLETED" />
             </div>
             <p className="tabular mt-4 text-3xl font-extrabold tracking-tight text-[#1A1D2E] sm:text-4xl">
               {formatNaira(totalPaidOut)}
             </p>
             <p className="mt-2 text-xs text-[#1A1D2E]/55">
-              Settled instantly via check-out OTP
+              Paid the moment they finish
             </p>
           </div>
 
           <div className="rounded-[48px] bg-white p-8 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)]">
-            <p className="text-xs font-bold text-[#1A1D2E]/60">Filled Student Slots</p>
+            <p className="text-xs font-bold text-[#1A1D2E]/60">Spots filled</p>
             <p className="tabular mt-4 text-3xl font-extrabold tracking-tight text-[#1A1D2E] sm:text-4xl">
               {totalSlotsFilled}{" "}
               <span className="text-lg font-semibold text-[#1A1D2E]/40">/ {totalSlotsCapacity}</span>
             </p>
             <p className="mt-2 text-xs text-[#1A1D2E]/55">
-              {fundedShifts.length} active funded shifts ({allShifts.length} total)
+              {fundedShifts.length} open jobs ({allShifts.length} total)
             </p>
             <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[#F4F7F9]">
               <div
@@ -253,21 +263,21 @@ export default function VendorDashboard() {
 
         {loading && !shifts && (
           <div className="mt-8 rounded-[48px] bg-white p-12 text-center text-base text-[#1A1D2E]/60 shadow-[0_8px_24px_-12px_rgba(26,29,46,0.05)]">
-            Loading campus shifts...
+            Loading your jobs...
           </div>
         )}
 
         {!loading && !error && allShifts.length === 0 && (
           <div className="mt-8 rounded-[48px] bg-white p-12 text-center shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)]">
-            <h2 className="text-xl font-extrabold text-[#1A1D2E]">No shifts posted yet</h2>
+            <h2 className="text-xl font-extrabold text-[#1A1D2E]">No jobs posted yet</h2>
             <p className="mx-auto mt-2 max-w-md text-base text-[#1A1D2E]/65">
-              Create your first convocation shift and lock worker pay in Novac escrow to open slots to verified OAU students.
+              Post your first job. Pay once and students can start booking spots straight away.
             </p>
             <Link
               href="/vendor/shifts/new"
               className="btn-laguna mt-6 inline-flex items-center px-6 py-3 text-sm"
             >
-              + Post your first shift
+              + Post your first job
             </Link>
           </div>
         )}
@@ -275,7 +285,7 @@ export default function VendorDashboard() {
         {allShifts.length > 0 && (
           <section className="mt-10 space-y-5">
             <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D2E]">
-              Shift Roster &amp; Private On-Site OTPs
+              Your jobs and check-in codes
             </h2>
             <div className="grid gap-6 lg:grid-cols-2">
               {allShifts.map((shift) => {
@@ -318,7 +328,7 @@ export default function VendorDashboard() {
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs font-medium text-[#1A1D2E]/55">Escrow left</p>
+                          <p className="text-xs font-medium text-[#1A1D2E]/55">Still held</p>
                           <p className="tabular text-base font-extrabold text-[#35ACBE]">
                             {formatNaira(isFunded ? escrowRemaining : 0)}
                           </p>
@@ -329,7 +339,7 @@ export default function VendorDashboard() {
                           )}
                         </div>
                         <div className="text-right">
-                          <p className="text-xs font-medium text-[#1A1D2E]/55">Slots claimed</p>
+                          <p className="text-xs font-medium text-[#1A1D2E]/55">Spots filled</p>
                           <p className="tabular text-base font-extrabold text-[#1A1D2E]">
                             {filled} / {shift.slots_total}
                           </p>
@@ -345,8 +355,8 @@ export default function VendorDashboard() {
 
                       {(shift.checkin_otp || shift.checkout_otp) && (
                         <div className="mt-5 grid grid-cols-2 gap-3">
-                          {shift.checkin_otp && <OtpDigits code={shift.checkin_otp} label="Check-in OTP" />}
-                          {shift.checkout_otp && <OtpDigits code={shift.checkout_otp} label="Check-out OTP" />}
+                          {shift.checkin_otp && <OtpDigits code={shift.checkin_otp} label="Check-in code" />}
+                          {shift.checkout_otp && <OtpDigits code={shift.checkout_otp} label="Check-out code" />}
                         </div>
                       )}
                     </div>
@@ -356,13 +366,13 @@ export default function VendorDashboard() {
                         href={checkoutUrl}
                         className="btn-laguna mt-6 block w-full py-3.5 text-center text-sm"
                       >
-                        Fund Escrow via Novac ({formatNaira(shift.total_amount ?? escrow.total)}) 
+                        Pay now to publish ({formatNaira(shift.total_amount ?? escrow.total)}) 
                       </Link>
                     )}
 
                     {!isFunded && !checkoutUrl && (
                       <p className="mt-5 rounded-full bg-amber-50 px-4 py-2.5 text-center text-xs font-semibold text-amber-800">
-                        Awaiting Novac escrow confirmation before students can claim slots.
+                        Waiting for payment before students can join.
                       </p>
                     )}
                   </article>
@@ -372,6 +382,7 @@ export default function VendorDashboard() {
           </section>
         )}
       </main>
+      <AppFooter />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { apiCreateShift, getUser, saveCheckoutUrl, User } from "@/lib/api";
 import { computeEscrow, FieldErrors, MAX_SLOTS, MIN_PAY_PER_STUDENT, MIN_SLOTS, validateShift } from "@/lib/validation";
 import { formatNaira } from "@/lib/format";
 import { AppHeader } from "@/app/_components/AppHeader";
+import { AppFooter } from "@/app/_components/AppFooter";
 import { Field, inputClass, inputStateClass } from "@/app/_components/Field";
 import { StatusPill } from "@/app/_components/StatusPill";
 
@@ -53,7 +54,7 @@ export default function CreateShiftPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!user) return setError("Please sign in as a vendor first.");
+    if (!user) return setError("Please log in with a business account first.");
 
     const startIso = toIso(startTime);
     const endIso = toIso(endTime);
@@ -117,18 +118,19 @@ export default function CreateShiftPage() {
         <AppHeader />
         <main className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
           <div className="w-full rounded-[48px] bg-white p-9 shadow-[0_14px_40px_-14px_rgba(26,29,46,0.08)]">
-            <h1 className="text-2xl font-extrabold text-[#1A1D2E]">Sign in to post a shift</h1>
+            <h1 className="text-2xl font-extrabold text-[#1A1D2E]">Log in to post a job</h1>
             <p className="mt-2 text-base text-[#1A1D2E]/65">
-              You need a vendor account to create shifts and fund Novac escrow.
+              You need a business account to post jobs.
             </p>
             <Link
               href="/auth"
               className="btn-laguna mt-6 inline-flex w-full justify-center px-5 py-3.5 text-base"
             >
-              Go to login
+              Go to log in
             </Link>
           </div>
         </main>
+        <AppFooter />
       </div>
     );
   }
@@ -137,19 +139,19 @@ export default function CreateShiftPage() {
     <div className="min-h-screen bg-[#F9FAFB]">
       <AppHeader
         name={user.full_name}
-        roleLabel="Verified Event Vendor"
+        roleLabel="Business"
         links={[
-          { href: "/vendor", label: "Overview" },
-          { href: "/vendor/shifts/new", label: "Post shift" },
+          { href: "/vendor", label: "My jobs" },
+          { href: "/vendor/shifts/new", label: "Post a job" },
         ]}
       />
 
       <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#1A1D2E]">Post a Convocation Shift</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#1A1D2E]">Post a job</h1>
             <p className="mt-1 text-base text-[#1A1D2E]/65">
-              Define the role, schedule, and student pay. Funds lock in Novac escrow until check-out OTP verification.
+              Say what the job is, when it happens and what each student earns. You pay once and we hold the money safely until the work is done.
             </p>
           </div>
           <Link
@@ -166,34 +168,34 @@ export default function CreateShiftPage() {
             noValidate
             className="space-y-5 rounded-[48px] bg-white p-8 shadow-[0_14px_40px_-14px_rgba(26,29,46,0.08)] sm:p-10 lg:col-span-7"
           >
-            <Field label="Shift title" htmlFor="shift-title" error={fieldErrors.title} hint="At least 5 characters">
+            <Field label="Job title" htmlFor="shift-title" error={fieldErrors.title} hint="At least 5 characters">
               <input
                 id="shift-title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Convocation Canopy & Chair Setup"
+                placeholder="Event Canopy & Chair Setup"
                 required
                 className={`${inputClass} ${inputStateClass(fieldErrors.title, title.trim().length >= 5)}`}
               />
             </Field>
 
-            <Field label="Role description (optional)" htmlFor="shift-desc">
+            <Field label="Job details (optional)" htmlFor="shift-desc">
               <textarea
                 id="shift-desc"
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="What students will do on site, dress code, or reporting contact."
-                className={`block w-full rounded-[28px] border-0 bg-[#F4F7F9] px-5 py-3.5 text-base text-[#1A1D2E] placeholder:text-[#1A1D2E]/40 transition-all duration-200 focus:bg-white focus:outline-none focus:ring-4 ${inputStateClass()}`}
+                placeholder="What will students do? Anything to wear or bring?"
+                className={`block w-full rounded-[28px] border-0 bg-[#F4F7F9] px-5 py-3.5 text-base text-[#1A1D2E] placeholder:text-[#1A1D2E]/40 transition-[background-color,box-shadow] duration-200 focus:bg-white focus:outline-none focus:ring-4 ${inputStateClass()}`}
               />
             </Field>
 
-            <Field label="Campus location" htmlFor="shift-location" error={fieldErrors.campus_location}>
+            <Field label="Where is it?" htmlFor="shift-location" error={fieldErrors.campus_location}>
               <input
                 id="shift-location"
                 value={campusLocation}
                 onChange={(e) => setCampusLocation(e.target.value)}
-                placeholder="Oduduwa Hall Car Park, OAU"
+                placeholder="Student Union Building"
                 required
                 className={`${inputClass} ${inputStateClass(fieldErrors.campus_location, campusLocation.trim().length > 0)}`}
               />
@@ -242,7 +244,7 @@ export default function CreateShiftPage() {
               </Field>
 
               <Field
-                label="Total student slots"
+                label="How many students?"
                 htmlFor="shift-slots"
                 error={fieldErrors.slots_total}
                 hint={`${MIN_SLOTS} to ${MAX_SLOTS} students`}
@@ -272,7 +274,7 @@ export default function CreateShiftPage() {
               disabled={busy}
               className="btn-laguna w-full py-3.5 text-base disabled:opacity-50"
             >
-              {busy ? "Creating shift & escrow session..." : "Create shift & proceed to Novac"}
+              {busy ? "Posting your job..." : "Post job and pay"}
             </button>
           </form>
 
@@ -280,28 +282,28 @@ export default function CreateShiftPage() {
             <div className="rounded-[48px] bg-[#1A1D2E] p-8 text-[#F9FAFB] shadow-[0_16px_40px_-14px_rgba(26,29,46,0.25)]">
               <div className="flex items-center justify-between gap-2">
                 <span className="rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-[#7DE2DF]">
-                  Live Novac Escrow
+                  Money held for this job
                 </span>
                 <StatusPill status="HELD" />
               </div>
               <p className="mt-3 text-sm text-[#F9FAFB]/75">
-                Calculated automatically from student pay and headcount.
+                Worked out for you from the pay and number of students.
               </p>
 
               <dl className="mt-6 space-y-3 text-sm">
                 <div className="flex items-center justify-between rounded-full bg-white/[0.06] px-5 py-3">
                   <dt className="text-[#F9FAFB]/75">
-                    Workers ({Number.isFinite(parsedSlots) && parsedSlots > 0 ? parsedSlots : 0} ×{" "}
+                    Students ({Number.isFinite(parsedSlots) && parsedSlots > 0 ? parsedSlots : 0} ×{" "}
                     {formatNaira(Number.isFinite(parsedPay) && parsedPay > 0 ? parsedPay : 0)})
                   </dt>
                   <dd className="tabular font-bold text-[#F9FAFB]">{formatNaira(escrow.workerSubtotal)}</dd>
                 </div>
                 <div className="flex items-center justify-between rounded-full bg-white/[0.06] px-5 py-3">
-                  <dt className="text-[#F9FAFB]/75">Platform Fee (10%)</dt>
+                  <dt className="text-[#F9FAFB]/75">Stint fee (10%)</dt>
                   <dd className="tabular font-bold text-[#7DE2DF]">{formatNaira(escrow.platformFee)}</dd>
                 </div>
                 <div className="flex items-baseline justify-between rounded-full bg-white/10 px-5 py-4">
-                  <dt className="text-sm font-bold text-[#7DE2DF]">Total Checkout</dt>
+                  <dt className="text-sm font-bold text-[#7DE2DF]">You pay in total</dt>
                   <dd className="tabular text-2xl font-extrabold tracking-tight text-[#F9FAFB]">
                     {formatNaira(escrow.total)}
                   </dd>
@@ -309,34 +311,35 @@ export default function CreateShiftPage() {
               </dl>
 
               <p className="mt-5 text-xs leading-relaxed text-[#F9FAFB]/70">
-                4-digit check-in and check-out OTPs are generated immediately. Each student&apos;s pay is deducted from escrow and credited to their wallet the instant they submit your check-out OTP.
+                You get two 4-digit codes: one for when students arrive, one for when they finish. Each student is paid from the held money as soon as they enter the finish code.
               </p>
             </div>
 
             {createdId && checkoutUrl && (
               <div className="enter-fade rounded-[48px] bg-[#7DE2DF]/25 p-8 text-center">
-                <p className="text-lg font-extrabold text-[#1A1D2E]">Shift draft created</p>
+                <p className="text-lg font-extrabold text-[#1A1D2E]">Job saved. One last step.</p>
                 <p className="mt-1 text-sm text-[#1A1D2E]/75">
-                  Lock <strong>{formatNaira(escrow.total)}</strong> via Novac to publish this shift to verified OAU students.
+                  Pay <strong>{formatNaira(escrow.total)}</strong> so students can see and book your job.
                 </p>
                 <button
                   type="button"
                   onClick={openCheckout}
                   className="btn-dark mt-5 w-full py-3.5 text-sm"
                 >
-                  Open Novac checkout ({formatNaira(escrow.total)}) 
+                  Pay now ({formatNaira(escrow.total)}) 
                 </button>
                 <Link
                   href="/vendor"
                   className="mt-3 block text-center text-sm font-bold text-[#35ACBE] hover:text-[#1A1D2E]"
                 >
-                  Return to vendor dashboard
+                  Back to my jobs
                 </Link>
               </div>
             )}
           </aside>
         </div>
       </main>
+      <AppFooter />
     </div>
   );
 }

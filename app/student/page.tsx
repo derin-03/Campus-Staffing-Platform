@@ -20,6 +20,7 @@ import {
 import { validateOtp } from "@/lib/validation";
 import { formatNaira, formatTimeRange } from "@/lib/format";
 import { AppHeader } from "@/app/_components/AppHeader";
+import { AppFooter } from "@/app/_components/AppFooter";
 import { StatusPill } from "@/app/_components/StatusPill";
 
 export default function StudentDashboard() {
@@ -82,10 +83,10 @@ export default function StudentDashboard() {
     setClaimingId(shiftId);
     try {
       await apiClaimShift(shiftId, user.id);
-      setBanner("Slot confirmed! Ask the vendor for the 4-digit Check-In OTP when you arrive on site.");
+      setBanner("Spot booked! Ask the business for the 4-digit start code when you arrive.");
       await loadAll(user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not claim shift");
+      setError(err instanceof Error ? err.message : "Could not book this gig");
     } finally {
       setClaimingId(null);
     }
@@ -106,7 +107,7 @@ export default function StudentDashboard() {
       if (action === "checkin") {
         await apiCheckIn(assignment.id, code);
         setOtpInputs((prev) => ({ ...prev, [assignment.id]: "" }));
-        setBanner(`Checked in to "${assignment.title}". Enter the Check-Out OTP once your shift ends.`);
+        setBanner(`You're checked in to "${assignment.title}". Enter the finish code when your job ends.`);
         await loadAll(user);
       } else {
         const res = await apiCheckOut(assignment.id, code);
@@ -119,14 +120,14 @@ export default function StudentDashboard() {
           setAuth(updatedUser, getToken() ?? user.id);
         }
         setBanner(
-          `Paid! ${formatNaira(res.paid_amount ?? assignment.pay_per_student)} deducted from shift escrow and credited to your wallet.`
+          `Paid! ${formatNaira(res.paid_amount ?? assignment.pay_per_student)} was added straight to your wallet.`
         );
         await loadAll(user);
       }
     } catch (err) {
       setOtpErrors((prev) => ({
         ...prev,
-        [assignment.id]: err instanceof Error ? err.message : "OTP verification failed",
+        [assignment.id]: err instanceof Error ? err.message : "Code check failed",
       }));
     } finally {
       setOtpBusyId(null);
@@ -150,24 +151,33 @@ export default function StudentDashboard() {
         <AppHeader />
         <main className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
           <div className="enter-fade w-full rounded-[48px] bg-white p-9 shadow-[0_14px_40px_-14px_rgba(26,29,46,0.08)]">
-            <h1 className="text-2xl font-extrabold text-[#1A1D2E]">Student sign-in required</h1>
+            <h1 className="text-2xl font-extrabold text-[#1A1D2E]">Log in to find gigs</h1>
             <p className="mt-2 text-base text-[#1A1D2E]/65">
-              Sign in or register with your OAU matric number to claim funded convocation shifts and receive instant payouts.
+              Log in or sign up to book paid jobs and get paid the moment you finish.
             </p>
-            <Link
-              href="/auth?mode=register&role=STUDENT"
-              className="btn-laguna mt-6 inline-flex w-full justify-center px-5 py-3.5 text-base"
-            >
-              Sign in as OAU Student
-            </Link>
+            <div className="mt-6 flex flex-col gap-2.5">
+              <Link
+                href="/auth"
+                className="btn-laguna inline-flex w-full justify-center px-5 py-3.5 text-base"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/auth?mode=register&role=STUDENT"
+                className="btn-tonal inline-flex w-full justify-center px-5 py-3 text-sm"
+              >
+                New here? Create a student account
+              </Link>
+            </div>
           </div>
         </main>
+        <AppFooter />
       </div>
     );
   }
 
   const displayName = profile?.full_name ?? user.full_name;
-  const matricNumber = profile?.matric_number ?? user.matric_number ?? "OAU VERIFIED";
+  const matricNumber = profile?.matric_number ?? user.matric_number ?? "Student";
   const walletBalance = profile?.wallet_balance ?? Number(user.wallet_balance ?? 0);
   const claimedShiftIds = new Set(assignments.map((a) => a.shift_id));
   const completedCount = assignments.filter((a) => a.status === "COMPLETED").length;
@@ -177,10 +187,10 @@ export default function StudentDashboard() {
     <div className="min-h-screen bg-[#F9FAFB]">
       <AppHeader
         name={displayName}
-        roleLabel={`OAU Student · ${matricNumber}`}
+        roleLabel={`Student · ${matricNumber}`}
         links={[
-          { href: "#my-shifts", label: "My shifts" },
-          { href: "#marketplace", label: "Available shifts" },
+          { href: "#my-shifts", label: "My jobs" },
+          { href: "#marketplace", label: "Find jobs" },
         ]}
       />
 
@@ -192,22 +202,22 @@ export default function StudentDashboard() {
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-2 rounded-full bg-[#7DE2DF]/30 px-4 py-1.5 text-xs font-bold text-[#1A1D2E]">
                   <span className="h-2 w-2 rounded-full bg-[#35ACBE]" aria-hidden="true" />
-                  Verified OAU Matric · {matricNumber}
+                  Student · {matricNumber}
                 </span>
               </div>
               <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#1A1D2E]">
                 Welcome, {displayName}
               </h1>
               <p className="mt-2 text-base text-[#1A1D2E]/65">
-                Every shift below is pre-funded in Novac escrow. Claim a slot, enter the vendor&apos;s 4-digit codes on site, and get paid immediately on check-out.
+                Every job below is already paid for. Book a spot, enter the 4-digit code from the business when you arrive, and you are paid the moment you finish.
               </p>
             </div>
             <div className="mt-7 flex flex-wrap items-center gap-3 pt-2 text-sm">
               <span className="rounded-full bg-[#F4F7F9] px-4 py-2 text-[#1A1D2E]/70">
-                Claimed: <strong className="tabular text-[#1A1D2E]">{assignments.length}</strong>
+                Booked: <strong className="tabular text-[#1A1D2E]">{assignments.length}</strong>
               </span>
               <span className="rounded-full bg-[#F4F7F9] px-4 py-2 text-[#1A1D2E]/70">
-                Completed: <strong className="tabular text-[#1A1D2E]">{completedCount}</strong>
+                Paid jobs: <strong className="tabular text-[#1A1D2E]">{completedCount}</strong>
               </span>
               <button
                 type="button"
@@ -215,7 +225,7 @@ export default function StudentDashboard() {
                 disabled={loading}
                 className="btn-tonal ml-auto px-4 py-2 text-sm font-semibold disabled:opacity-50"
               >
-                {loading ? "Syncing..." : "Refresh feed"}
+                {loading ? "Refreshing..." : "Refresh"}
               </button>
             </div>
           </div>
@@ -243,11 +253,11 @@ export default function StudentDashboard() {
                 {formatNaira(walletBalance)}
               </p>
               <p className="mt-2 text-sm text-[#F9FAFB]/75">
-                Instant escrow release on 4-digit check-out OTP verification.
+                Your pay lands here the moment you finish a job.
               </p>
             </div>
             <div className="rounded-full bg-white/[0.06] px-4 py-2 text-center text-xs font-medium text-[#7DE2DF]">
-              Zero withdrawal delays · Settled via Novac
+              Paid instantly. No waiting.
             </div>
           </div>
         </section>
@@ -270,18 +280,18 @@ export default function StudentDashboard() {
           </div>
         )}
 
-        {/* My Active Shifts */}
+        {/* My jobs */}
         <section id="my-shifts" className="mt-12 scroll-mt-24">
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D2E]">My Active Shifts</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D2E]">My jobs</h2>
           <p className="mt-1 text-sm text-[#1A1D2E]/60">
-            Enter the vendor&apos;s 4-digit Check-In OTP when you arrive and Check-Out OTP when you finish.
+            Enter the first 4-digit code when you arrive. Enter the second one when you finish.
           </p>
 
           {assignments.length === 0 ? (
             <div className="mt-5 rounded-[48px] bg-white p-10 text-center shadow-[0_8px_24px_-12px_rgba(26,29,46,0.05)]">
-              <p className="text-base font-bold text-[#1A1D2E]">You haven&apos;t claimed any shifts yet.</p>
+              <p className="text-base font-bold text-[#1A1D2E]">You have not booked any jobs yet.</p>
               <p className="mt-1 text-sm text-[#1A1D2E]/60">
-                Pick an escrow-funded convocation shift from the marketplace below to reserve your slot.
+                Pick a job from the list below to book your spot.
               </p>
             </div>
           ) : (
@@ -312,7 +322,7 @@ export default function StudentDashboard() {
                       </p>
                       <p className="tabular mt-4 text-2xl font-extrabold text-[#1A1D2E]">
                         {formatNaira(a.pay_per_student)}{" "}
-                        <span className="text-sm font-medium text-[#35ACBE]">escrow payout</span>
+                        <span className="text-sm font-medium text-[#35ACBE]">your pay</span>
                       </p>
                     </div>
 
@@ -322,7 +332,7 @@ export default function StudentDashboard() {
                           htmlFor={`otp-${a.id}`}
                           className="ml-2 block text-sm font-bold text-[#1A1D2E]"
                         >
-                          {isConfirmed ? "Enter 4-digit Check-In OTP" : "Enter 4-digit Check-Out OTP"}
+                          {isConfirmed ? "Enter 4-digit start code" : "Enter 4-digit finish code"}
                         </label>
                         <div className="mt-2.5 flex gap-2.5">
                           <input
@@ -347,10 +357,10 @@ export default function StudentDashboard() {
                             }`}
                           >
                             {busy
-                              ? "Verifying..."
+                              ? "Checking..."
                               : isConfirmed
-                                ? "Verify Check-In"
-                                : `Check Out · ${formatNaira(a.pay_per_student)}`}
+                                ? "Start job"
+                                : `Finish & get ${formatNaira(a.pay_per_student)}`}
                           </button>
                         </div>
                         {otpErr && (
@@ -373,25 +383,25 @@ export default function StudentDashboard() {
           )}
         </section>
 
-        {/* Available Convocation Shifts Marketplace */}
+        {/* Open Gigs Marketplace */}
         <section id="marketplace" className="mt-14 scroll-mt-24">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D2E]">
-                Available Convocation Shifts
+                Open gigs
               </h2>
               <p className="mt-1 text-sm text-[#1A1D2E]/60">
-                Escrow-backed campus opportunities ready for immediate claiming.
+                Every job below is already paid for. Pick one, book your spot, and show up.
               </p>
             </div>
             <span className="tabular rounded-full bg-[#7DE2DF]/30 px-4 py-1.5 text-xs font-bold text-[#1A1D2E]">
-              {marketplaceShifts.length} funded open
+              {marketplaceShifts.length} open now
             </span>
           </div>
 
           {marketplaceShifts.length === 0 ? (
             <div className="mt-5 rounded-[48px] bg-white p-10 text-center text-base text-[#1A1D2E]/60 shadow-[0_8px_24px_-12px_rgba(26,29,46,0.05)]">
-              No funded shifts are open right now. Check back soon!
+              No open gigs right now. Check back soon!
             </div>
           ) : (
             <div className="mt-5 grid gap-6 md:grid-cols-2">
@@ -428,13 +438,13 @@ export default function StudentDashboard() {
 
                       <div className="mt-5 flex items-center justify-between rounded-full bg-[#F4F7F9] px-6 py-4">
                         <div>
-                          <p className="text-xs font-medium text-[#1A1D2E]/55">Student payout</p>
+                          <p className="text-xs font-medium text-[#1A1D2E]/55">Pay per student</p>
                           <p className="tabular text-2xl font-extrabold text-[#1A1D2E]">
                             {formatNaira(shift.pay_per_student)}
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-xs font-medium text-[#1A1D2E]/55">Remaining slots</p>
+                          <p className="text-xs font-medium text-[#1A1D2E]/55">Spots left</p>
                           <p className="tabular text-sm font-bold text-[#35ACBE]">
                             {remaining} of {shift.slots_total} left
                           </p>
@@ -464,12 +474,12 @@ export default function StudentDashboard() {
                       }`}
                     >
                       {alreadyClaimed
-                        ? "Slot claimed ✓"
+                        ? "Spot booked ✓"
                         : isFull
-                          ? "Shift full"
+                          ? "Full"
                           : isClaiming
-                            ? "Claiming slot..."
-                            : "Claim Slot"}
+                            ? "Booking..."
+                            : "Book this gig"}
                     </button>
                   </article>
                 );
@@ -478,6 +488,7 @@ export default function StudentDashboard() {
           )}
         </section>
       </main>
+      <AppFooter />
     </div>
   );
 }

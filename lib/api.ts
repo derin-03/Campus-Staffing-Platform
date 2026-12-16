@@ -109,6 +109,7 @@ function headers(): Record<string, string> {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
+    cache: "no-store",
     ...init,
     headers: { ...headers(), ...(init?.headers || {}) },
   });

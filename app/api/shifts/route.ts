@@ -3,6 +3,9 @@ import { sql } from "@/lib/db";
 import { getRequestUser } from "@/lib/auth-server";
 import { UUID_REGEX, computeEscrow, firstError, validateShift } from "@/lib/validation";
 
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
 function randomOtp(): string {
   return String(Math.floor(1000 + Math.random() * 9000));
 }
@@ -119,7 +122,7 @@ export async function POST(req: Request) {
     const platformFee = escrow.platformFee;
     const totalAmount = escrow.total;
     const reference = `NOVACSHIFT${Date.now()}${Math.floor(1000 + Math.random() * 9000)}`;
-    const vendorEmail = String(vendorRows[0].email || "vendor@oau.edu.ng");
+    const vendorEmail = String(vendorRows[0].email || "business@stint.app");
 
     await sql`
       INSERT INTO escrow_ledger (
