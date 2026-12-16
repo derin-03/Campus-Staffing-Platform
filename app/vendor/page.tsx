@@ -21,22 +21,22 @@ function OtpDigits({ code, label }: { code: string; label: string }) {
   }
 
   return (
-    <div className="rounded-2xl bg-emerald-950 px-4 py-3 text-white">
+    <div className="rounded-[32px] bg-[#1A1D2E] px-5 py-4 text-[#F9FAFB]">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[13px] font-medium text-emerald-200">{label}</p>
+        <p className="text-xs font-bold text-[#7DE2DF]">{label}</p>
         <button
           type="button"
           onClick={copyCode}
-          className="text-[12px] font-semibold text-emerald-300 transition-colors duration-150 hover:text-white"
+          className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-[#F9FAFB] transition-colors duration-150 hover:bg-[#7DE2DF] hover:text-[#1A1D2E]"
         >
           {copied ? "Copied ✓" : "Copy"}
         </button>
       </div>
-      <div className="mt-1.5 flex items-center gap-1.5">
+      <div className="mt-2 flex items-center gap-1.5">
         {code.split("").map((digit, idx) => (
           <span
             key={idx}
-            className="tabular flex h-9 w-8 items-center justify-center rounded-lg bg-emerald-900/90 text-lg font-extrabold tracking-tight text-emerald-50 ring-1 ring-emerald-700/60"
+            className="tabular flex h-9 w-8 items-center justify-center rounded-full bg-white/10 text-base font-extrabold tracking-tight text-[#F9FAFB]"
           >
             {digit}
           </span>
@@ -110,10 +110,10 @@ export default function VendorDashboard() {
 
   if (!mounted || (user && user.role === "STUDENT")) {
     return (
-      <div className="min-h-screen bg-stone-50">
+      <div className="min-h-screen bg-[#F9FAFB]">
         <AppHeader />
         <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <p className="text-sm text-slate-500">Loading workspace...</p>
+          <p className="text-sm text-[#1A1D2E]/60">Loading workspace...</p>
         </main>
       </div>
     );
@@ -121,17 +121,17 @@ export default function VendorDashboard() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-stone-50">
+      <div className="min-h-screen bg-[#F9FAFB]">
         <AppHeader />
         <main className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
-          <div className="enter-fade w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-            <h1 className="text-2xl font-extrabold text-emerald-950">Vendor access required</h1>
-            <p className="mt-2 text-base text-slate-600">
+          <div className="enter-fade w-full rounded-[48px] bg-white p-9 shadow-[0_14px_40px_-14px_rgba(26,29,46,0.08)]">
+            <h1 className="text-2xl font-extrabold text-[#1A1D2E]">Vendor access required</h1>
+            <p className="mt-2 text-base text-[#1A1D2E]/65">
               Sign in with your vendor account to post shifts, fund Novac escrow, and view on-site OTP codes.
             </p>
             <Link
               href="/auth"
-              className="pressable mt-6 inline-flex w-full items-center justify-center rounded-xl bg-emerald-900 px-5 py-3 text-base font-bold text-white hover:bg-emerald-800"
+              className="btn-laguna mt-6 inline-flex w-full items-center justify-center px-5 py-3.5 text-base"
             >
               Sign in to vendor account
             </Link>
@@ -153,7 +153,7 @@ export default function VendorDashboard() {
   const totalSlotsCapacity = allShifts.reduce((sum, s) => sum + s.slots_total, 0);
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-screen bg-[#F9FAFB]">
       <AppHeader
         name={user.full_name}
         roleLabel="Verified Event Vendor"
@@ -166,8 +166,8 @@ export default function VendorDashboard() {
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-emerald-950">Vendor Operations</h1>
-            <p className="mt-1 text-base text-slate-600">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#1A1D2E]">Vendor Operations</h1>
+            <p className="mt-1 text-base text-[#1A1D2E]/65">
               Track live escrow deductions, active convocation shifts, and private on-site OTP codes.
             </p>
           </div>
@@ -176,13 +176,13 @@ export default function VendorDashboard() {
               type="button"
               onClick={load}
               disabled={loading}
-              className="pressable rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="btn-tonal px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
             >
               {loading ? "Refreshing..." : "Refresh"}
             </button>
             <Link
               href="/vendor/shifts/new"
-              className="pressable rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
+              className="btn-laguna px-6 py-2.5 text-sm"
             >
               + Post a new shift
             </Link>
@@ -190,50 +190,53 @@ export default function VendorDashboard() {
         </div>
 
         {verifyingPayment && (
-          <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">
+          <div className="mt-6 rounded-full bg-[#7DE2DF]/30 px-6 py-3.5 text-center text-sm font-bold text-[#1A1D2E]">
             Verifying your Novac escrow payment...
           </div>
         )}
 
-        {/* Top KPI Summary Cards */}
-        <section className="enter-fade mt-8 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl bg-emerald-950 p-6 text-white">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-emerald-200">Remaining in Escrow</p>
+        {/* Top KPI Summary Capsule Cards */}
+        <section className="enter-fade mt-8 grid gap-5 sm:grid-cols-3">
+          <div className="rounded-[48px] bg-[#1A1D2E] p-8 text-[#F9FAFB] shadow-[0_16px_40px_-14px_rgba(26,29,46,0.22)]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-[#7DE2DF]">
+                Remaining in Escrow
+              </span>
               <StatusPill status="HELD" />
             </div>
-            <p className="tabular mt-3 text-3xl font-extrabold tracking-tight">
+            <p className="tabular mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
               {formatNaira(totalEscrowRemaining)}
             </p>
-            <p className="mt-1 text-[13px] text-emerald-200/80">
+            <p className="mt-2 text-xs text-[#F9FAFB]/70">
               Auto-deducts as each student checks out
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-slate-500">Paid Out to Students</p>
+          <div className="rounded-[48px] bg-white p-8 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#1A1D2E]/60">Paid Out to Students</span>
               <StatusPill status="COMPLETED" />
             </div>
-            <p className="tabular mt-3 text-3xl font-extrabold tracking-tight text-emerald-950">
+            <p className="tabular mt-4 text-3xl font-extrabold tracking-tight text-[#1A1D2E] sm:text-4xl">
               {formatNaira(totalPaidOut)}
             </p>
-            <p className="mt-1 text-[13px] text-slate-500">
+            <p className="mt-2 text-xs text-[#1A1D2E]/55">
               Settled instantly via check-out OTP
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-sm font-medium text-slate-500">Filled Student Slots</p>
-            <p className="tabular mt-3 text-3xl font-extrabold tracking-tight text-emerald-950">
-              {totalSlotsFilled} <span className="text-lg font-semibold text-slate-400">/ {totalSlotsCapacity}</span>
+          <div className="rounded-[48px] bg-white p-8 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)]">
+            <p className="text-xs font-bold text-[#1A1D2E]/60">Filled Student Slots</p>
+            <p className="tabular mt-4 text-3xl font-extrabold tracking-tight text-[#1A1D2E] sm:text-4xl">
+              {totalSlotsFilled}{" "}
+              <span className="text-lg font-semibold text-[#1A1D2E]/40">/ {totalSlotsCapacity}</span>
             </p>
-            <p className="mt-1 text-[13px] text-slate-500">
+            <p className="mt-2 text-xs text-[#1A1D2E]/55">
               {fundedShifts.length} active funded shifts ({allShifts.length} total)
             </p>
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[#F4F7F9]">
               <div
-                className="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
+                className="h-full rounded-full bg-[#35ACBE] transition-[width] duration-300"
                 style={{
                   width: `${totalSlotsCapacity > 0 ? Math.min(100, Math.round((totalSlotsFilled / totalSlotsCapacity) * 100)) : 0}%`,
                 }}
@@ -243,26 +246,26 @@ export default function VendorDashboard() {
         </section>
 
         {error && (
-          <div role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <div role="alert" className="mt-6 rounded-full bg-red-50 px-6 py-3.5 text-center text-sm font-semibold text-red-700">
             {error}
           </div>
         )}
 
         {loading && !shifts && (
-          <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-12 text-center text-base text-slate-500">
+          <div className="mt-8 rounded-[48px] bg-white p-12 text-center text-base text-[#1A1D2E]/60 shadow-[0_8px_24px_-12px_rgba(26,29,46,0.05)]">
             Loading campus shifts...
           </div>
         )}
 
         {!loading && !error && allShifts.length === 0 && (
-          <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
-            <h2 className="text-xl font-bold text-emerald-950">No shifts posted yet</h2>
-            <p className="mx-auto mt-2 max-w-md text-base text-slate-600">
+          <div className="mt-8 rounded-[48px] bg-white p-12 text-center shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)]">
+            <h2 className="text-xl font-extrabold text-[#1A1D2E]">No shifts posted yet</h2>
+            <p className="mx-auto mt-2 max-w-md text-base text-[#1A1D2E]/65">
               Create your first convocation shift and lock worker pay in Novac escrow to open slots to verified OAU students.
             </p>
             <Link
               href="/vendor/shifts/new"
-              className="pressable mt-6 inline-flex items-center rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
+              className="btn-laguna mt-6 inline-flex items-center px-6 py-3 text-sm"
             >
               + Post your first shift
             </Link>
@@ -270,9 +273,11 @@ export default function VendorDashboard() {
         )}
 
         {allShifts.length > 0 && (
-          <section className="mt-8 space-y-4">
-            <h2 className="text-xl font-bold text-emerald-950">Shift Roster &amp; Private On-Site OTPs</h2>
-            <div className="grid gap-5 lg:grid-cols-2">
+          <section className="mt-10 space-y-5">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D2E]">
+              Shift Roster &amp; Private On-Site OTPs
+            </h2>
+            <div className="grid gap-6 lg:grid-cols-2">
               {allShifts.map((shift) => {
                 const checkoutUrl = checkoutUrls[shift.id] ?? null;
                 const filled = shift.slots_filled ?? 0;
@@ -287,13 +292,13 @@ export default function VendorDashboard() {
                 return (
                   <article
                     key={shift.id}
-                    className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+                    className="flex flex-col justify-between rounded-[48px] bg-white p-8 shadow-[0_12px_36px_-14px_rgba(26,29,46,0.07)]"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <h3 className="text-lg font-bold text-slate-900">{shift.title}</h3>
-                          <p className="mt-1 text-sm font-medium text-slate-600">{shift.campus_location}</p>
+                          <h3 className="text-lg font-bold text-[#1A1D2E]">{shift.title}</h3>
+                          <p className="mt-0.5 text-sm font-medium text-[#1A1D2E]/60">{shift.campus_location}</p>
                         </div>
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
                           {escrowPill && <StatusPill status={escrowPill} />}
@@ -301,39 +306,39 @@ export default function VendorDashboard() {
                         </div>
                       </div>
 
-                      <p className="mt-2 text-sm text-slate-500">
+                      <p className="mt-2 text-sm text-[#1A1D2E]/55">
                         {formatTimeRange(shift.start_time, shift.end_time)}
                       </p>
 
-                      <div className="mt-5 grid grid-cols-3 gap-3 border-t border-slate-100 pt-4">
+                      <div className="mt-5 grid grid-cols-3 gap-3 rounded-[32px] bg-[#F4F7F9] p-4">
                         <div>
-                          <p className="text-[13px] text-slate-500">Pay / student</p>
-                          <p className="tabular text-lg font-extrabold text-emerald-950">
+                          <p className="text-xs font-medium text-[#1A1D2E]/55">Pay / student</p>
+                          <p className="tabular text-base font-extrabold text-[#1A1D2E]">
                             {formatNaira(shift.pay_per_student)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[13px] text-slate-500">Escrow left</p>
-                          <p className="tabular text-lg font-extrabold text-slate-900">
+                          <p className="text-xs font-medium text-[#1A1D2E]/55">Escrow left</p>
+                          <p className="tabular text-base font-extrabold text-[#35ACBE]">
                             {formatNaira(isFunded ? escrowRemaining : 0)}
                           </p>
                           {paidOut > 0 && (
-                            <p className="tabular text-[12px] font-semibold text-emerald-700">
-                              {formatNaira(paidOut)} paid out
+                            <p className="tabular text-[11px] font-bold text-[#1A1D2E]/65">
+                              {formatNaira(paidOut)} paid
                             </p>
                           )}
                         </div>
                         <div className="text-right">
-                          <p className="text-[13px] text-slate-500">Slots claimed</p>
-                          <p className="tabular text-lg font-extrabold text-slate-900">
+                          <p className="text-xs font-medium text-[#1A1D2E]/55">Slots claimed</p>
+                          <p className="tabular text-base font-extrabold text-[#1A1D2E]">
                             {filled} / {shift.slots_total}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="mt-3.5 h-2.5 w-full overflow-hidden rounded-full bg-[#F4F7F9]">
                         <div
-                          className="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
+                          className="h-full rounded-full bg-[#35ACBE] transition-[width] duration-300"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -349,14 +354,14 @@ export default function VendorDashboard() {
                     {!isFunded && checkoutUrl && (
                       <Link
                         href={checkoutUrl}
-                        className="pressable mt-5 block w-full rounded-xl bg-emerald-600 py-3 text-center text-sm font-bold text-white hover:bg-emerald-500"
+                        className="btn-laguna mt-6 block w-full py-3.5 text-center text-sm"
                       >
-                        Fund Escrow via Novac ({formatNaira(shift.total_amount ?? escrow.total)}) →
+                        Fund Escrow via Novac ({formatNaira(shift.total_amount ?? escrow.total)}) 
                       </Link>
                     )}
 
                     {!isFunded && !checkoutUrl && (
-                      <p className="mt-4 text-[13px] text-amber-700">
+                      <p className="mt-5 rounded-full bg-amber-50 px-4 py-2.5 text-center text-xs font-semibold text-amber-800">
                         Awaiting Novac escrow confirmation before students can claim slots.
                       </p>
                     )}

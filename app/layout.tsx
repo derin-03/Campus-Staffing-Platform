@@ -10,13 +10,20 @@ const sans = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: "OAU Campus Staffing",
-  description: "Verified OAU students on demand. Escrow-backed payouts via Novac.",
+  description:
+    "Verified OAU students on demand. Escrow-backed payouts via Novac and instant 4-digit OTP check-out settlement.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en" className={sans.variable}>
-      <body className="bg-stone-50 font-sans text-slate-900 antialiased">{children}</body>
+      <body className="bento-canvas min-h-screen font-sans antialiased">
+        {children}
+      </body>
     </html>
   );
 }

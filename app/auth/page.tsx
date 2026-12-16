@@ -173,69 +173,70 @@ function AuthFormContent() {
   }
 
   return (
-    <main className="min-h-screen bg-stone-50 lg:grid lg:grid-cols-12">
-      {/* Left Brand Panel */}
-      <section className="relative flex flex-col justify-between overflow-hidden bg-emerald-950 p-8 text-white sm:p-12 lg:col-span-5">
+    <main className="min-h-screen bg-[#F9FAFB] p-4 sm:p-6 lg:grid lg:grid-cols-12 lg:gap-6">
+      {/* Left Brand Panel — Deep Capsule Curve */}
+      <section className="relative flex flex-col justify-between overflow-hidden rounded-[48px] bg-[#1A1D2E] p-8 text-[#F9FAFB] shadow-[0_20px_50px_-15px_rgba(26,29,46,0.28)] sm:p-12 lg:col-span-5">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_20%_0%,rgba(16,185,129,0.28),transparent_70%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_85%_60%_at_15%_0%,rgba(125,226,223,0.24),transparent_70%)]"
         />
         <div className="relative">
           <Logo tone="light" />
           <h1 className="enter-fade mt-12 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-            Escrow-backed campus shifts for OAU convocation week.
+            Escrow-backed campus shifts for{" "}
+            <span className="text-[#7DE2DF]">OAU convocation week.</span>
           </h1>
-          <p className="enter-fade enter-delay-1 mt-4 max-w-md text-base leading-relaxed text-emerald-100/85">
+          <p className="enter-fade enter-delay-1 mt-4 max-w-md text-base leading-relaxed text-[#F9FAFB]/75">
             Vendors lock worker pay in Novac escrow up front. Verified OAU students check in and out on site with 4-digit OTP codes for instant wallet payouts.
           </p>
         </div>
 
-        <div className="relative mt-12 space-y-4 border-t border-emerald-800/70 pt-6 text-sm text-emerald-100/90">
-          <div className="flex items-center justify-between">
-            <span>Escrow settlement</span>
-            <span className="font-semibold text-emerald-300">Novac Protected</span>
+        <div className="relative mt-12 space-y-2.5 text-sm">
+          <div className="flex items-center justify-between rounded-full bg-white/[0.06] px-5 py-3">
+            <span className="text-[#F9FAFB]/75">Escrow settlement</span>
+            <span className="font-bold text-[#7DE2DF]">Novac Protected</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span>Student verification</span>
-            <span className="font-semibold text-emerald-300">OAU Matric Check</span>
+          <div className="flex items-center justify-between rounded-full bg-white/[0.06] px-5 py-3">
+            <span className="text-[#F9FAFB]/75">Student verification</span>
+            <span className="font-bold text-[#7DE2DF]">OAU Matric Check</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span>Workspace access</span>
-            <span className="font-semibold text-emerald-300">Strict Role Isolation</span>
+          <div className="flex items-center justify-between rounded-full bg-white/[0.06] px-5 py-3">
+            <span className="text-[#F9FAFB]/75">Workspace access</span>
+            <span className="font-bold text-[#7DE2DF]">Strict Role Isolation</span>
           </div>
         </div>
       </section>
 
-      {/* Right Auth Card */}
-      <section className="flex items-center justify-center p-6 sm:p-12 lg:col-span-7">
-        <div className="enter-fade w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
+      {/* Right Auth Card — Borderless Capsule Surface */}
+      <section className="mt-6 flex items-center justify-center lg:col-span-7 lg:mt-0 lg:p-6">
+        <div className="enter-fade w-full max-w-md rounded-[48px] bg-white p-7 shadow-[0_14px_40px_-14px_rgba(26,29,46,0.08)] sm:p-10">
           {existingUser && (
-            <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
+            <div className="mb-6 flex items-center justify-between gap-3 rounded-full bg-[#7DE2DF]/25 px-5 py-3 text-sm">
               <div className="min-w-0">
-                <p className="truncate font-bold text-emerald-950">Signed in as {existingUser.full_name}</p>
-                <p className="text-[13px] text-emerald-800">
+                <p className="truncate font-bold text-[#1A1D2E]">{existingUser.full_name}</p>
+                <p className="text-xs font-medium text-[#35ACBE]">
                   {existingUser.role === "STUDENT" ? "OAU Student" : "Event Vendor"}
                 </p>
               </div>
               <Link
                 href={existingUser.role === "STUDENT" ? "/student" : "/vendor"}
-                className="pressable shrink-0 rounded-lg bg-emerald-900 px-3 py-1.5 text-[13px] font-bold text-white hover:bg-emerald-800"
+                className="btn-dark shrink-0 px-4 py-2 text-xs"
               >
-                Continue →
+                Continue 
               </Link>
             </div>
           )}
 
-          {/* Sliding Segmented Control */}
+          {/* Sliding Full-Pill Segmented Control */}
           <div
             role="tablist"
             aria-label="Authentication mode"
-            className="relative grid grid-cols-2 rounded-xl bg-slate-100 p-1"
+            className="relative grid grid-cols-2 rounded-full bg-[#F4F7F9] p-1.5"
           >
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute bottom-1 top-1 w-[calc(50%-4px)] rounded-lg bg-emerald-950 shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                mode === "register" ? "translate-x-[calc(100%+4px)]" : "translate-x-0"
+              className={`pointer-events-none absolute bottom-1.5 top-1.5 w-[calc(50%-6px)] rounded-full bg-[#1A1D2E] shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                mode === "register" ? "translate-x-[calc(100%+6px)]" : "translate-x-0"
               }`}
             />
             <button
@@ -246,8 +247,8 @@ function AuthFormContent() {
                 setMode("login");
                 setError(null);
               }}
-              className={`relative z-10 rounded-lg py-2 text-sm font-bold transition-colors duration-150 ${
-                mode === "login" ? "text-white" : "text-slate-600 hover:text-slate-900"
+              className={`relative z-10 rounded-full py-2.5 text-sm font-bold transition-colors duration-150 ${
+                mode === "login" ? "text-[#F9FAFB]" : "text-[#1A1D2E]/65 hover:text-[#1A1D2E]"
               }`}
             >
               Sign in
@@ -260,8 +261,8 @@ function AuthFormContent() {
                 setMode("register");
                 setError(null);
               }}
-              className={`relative z-10 rounded-lg py-2 text-sm font-bold transition-colors duration-150 ${
-                mode === "register" ? "text-white" : "text-slate-600 hover:text-slate-900"
+              className={`relative z-10 rounded-full py-2.5 text-sm font-bold transition-colors duration-150 ${
+                mode === "register" ? "text-[#F9FAFB]" : "text-[#1A1D2E]/65 hover:text-[#1A1D2E]"
               }`}
             >
               Create account
@@ -271,8 +272,8 @@ function AuthFormContent() {
           {mode === "login" ? (
             <form onSubmit={handleLogin} className="mt-7 space-y-5" noValidate>
               <div>
-                <h2 className="text-2xl font-extrabold tracking-tight text-emerald-950">Welcome back</h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D2E]">Welcome back</h2>
+                <p className="mt-1 text-sm text-[#1A1D2E]/60">
                   Sign in to your vendor or student workspace.
                 </p>
               </div>
@@ -300,14 +301,14 @@ function AuthFormContent() {
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Enter your password"
                     required
-                    className={`block w-full rounded-xl border bg-white py-2.5 pl-3.5 pr-11 text-base text-slate-900 placeholder:text-slate-400 transition-colors duration-150 focus:outline-none focus:ring-4 ${inputStateClass()}`}
+                    className={`block w-full rounded-full border-0 bg-[#F4F7F9] py-3 pl-5 pr-12 text-base text-[#1A1D2E] placeholder:text-[#1A1D2E]/40 transition-all duration-200 focus:bg-white focus:outline-none focus:ring-4 ${inputStateClass()}`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowLoginPw((v) => !v)}
                     aria-label={showLoginPw ? "Hide password" : "Show password"}
                     aria-pressed={showLoginPw}
-                    className="absolute inset-y-0 right-1 flex items-center justify-center rounded-lg px-2.5 text-slate-500 transition-colors duration-150 hover:text-emerald-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                    className="absolute inset-y-0 right-2 flex items-center justify-center rounded-full px-2.5 text-[#1A1D2E]/50 transition-colors duration-150 hover:text-[#35ACBE] focus:outline-none"
                   >
                     <EyeIcon visible={showLoginPw} />
                   </button>
@@ -315,7 +316,7 @@ function AuthFormContent() {
               </Field>
 
               {error && (
-                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+                <div role="alert" className="rounded-full bg-red-50 px-5 py-3 text-center text-sm font-medium text-red-700">
                   {error}
                 </div>
               )}
@@ -323,7 +324,7 @@ function AuthFormContent() {
               <button
                 type="submit"
                 disabled={busy}
-                className="pressable w-full rounded-xl bg-emerald-900 py-3 text-base font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+                className="btn-laguna w-full py-3.5 text-base disabled:opacity-50"
               >
                 {busy ? "Signing in..." : "Sign in"}
               </button>
@@ -331,14 +332,14 @@ function AuthFormContent() {
           ) : (
             <form onSubmit={handleRegister} className="mt-7 space-y-4" noValidate>
               <div>
-                <h2 className="text-2xl font-extrabold tracking-tight text-emerald-950">Create your account</h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D2E]">Create your account</h2>
+                <p className="mt-1 text-sm text-[#1A1D2E]/60">
                   Your account role is fixed so student and vendor workspaces stay secure.
                 </p>
               </div>
 
               <div>
-                <span className="text-sm font-semibold text-slate-800">Account role</span>
+                <span className="ml-2 text-sm font-bold text-[#1A1D2E]">Account role</span>
                 <div className="mt-1.5 grid grid-cols-2 gap-2.5">
                   {(["STUDENT", "VENDOR"] as const).map((r) => (
                     <button
@@ -348,14 +349,14 @@ function AuthFormContent() {
                         setRole(r);
                         setError(null);
                       }}
-                      className={`pressable rounded-xl border px-3.5 py-2.5 text-left ${
+                      className={`pressable rounded-full px-4 py-3 text-center transition-all ${
                         role === r
-                          ? "border-emerald-700 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-700/20"
-                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                          ? "bg-[#7DE2DF]/35 text-[#1A1D2E] ring-2 ring-[#35ACBE]"
+                          : "bg-[#F4F7F9] text-[#1A1D2E]/65 hover:bg-[#F4F7F9]/80 hover:text-[#1A1D2E]"
                       }`}
                     >
                       <p className="text-sm font-bold">{r === "STUDENT" ? "OAU Student" : "Event Vendor"}</p>
-                      <p className="text-[13px] text-slate-500">
+                      <p className="text-xs text-[#1A1D2E]/60">
                         {r === "STUDENT" ? "Claim shifts & earn" : "Post & fund shifts"}
                       </p>
                     </button>
@@ -456,7 +457,7 @@ function AuthFormContent() {
                     onBlur={() => markTouched("password")}
                     placeholder="Create a password"
                     required
-                    className={`block w-full rounded-xl border bg-white py-2.5 pl-3.5 pr-11 text-base text-slate-900 placeholder:text-slate-400 transition-colors duration-150 focus:outline-none focus:ring-4 ${inputStateClass(
+                    className={`block w-full rounded-full border-0 bg-[#F4F7F9] py-3 pl-5 pr-12 text-base text-[#1A1D2E] placeholder:text-[#1A1D2E]/40 transition-all duration-200 focus:bg-white focus:outline-none focus:ring-4 ${inputStateClass(
                       livePasswordErr,
                       regPassword.length >= 6
                     )}`}
@@ -466,7 +467,7 @@ function AuthFormContent() {
                     onClick={() => setShowRegPw((v) => !v)}
                     aria-label={showRegPw ? "Hide password" : "Show password"}
                     aria-pressed={showRegPw}
-                    className="absolute inset-y-0 right-1 flex items-center justify-center rounded-lg px-2.5 text-slate-500 transition-colors duration-150 hover:text-emerald-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                    className="absolute inset-y-0 right-2 flex items-center justify-center rounded-full px-2.5 text-[#1A1D2E]/50 transition-colors duration-150 hover:text-[#35ACBE] focus:outline-none"
                   >
                     <EyeIcon visible={showRegPw} />
                   </button>
@@ -474,7 +475,7 @@ function AuthFormContent() {
               </Field>
 
               {error && (
-                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+                <div role="alert" className="rounded-full bg-red-50 px-5 py-3 text-center text-sm font-medium text-red-700">
                   {error}
                 </div>
               )}
@@ -482,16 +483,16 @@ function AuthFormContent() {
               <button
                 type="submit"
                 disabled={busy}
-                className="pressable w-full rounded-xl bg-emerald-900 py-3 text-base font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+                className="btn-laguna w-full py-3.5 text-base disabled:opacity-50"
               >
                 {busy ? "Creating account..." : role === "STUDENT" ? "Create student account" : "Create vendor account"}
               </button>
             </form>
           )}
 
-          <p className="mt-6 text-center text-sm text-slate-500">
-            <Link href="/" className="font-medium text-emerald-900 hover:underline">
-              ← Back to home
+          <p className="mt-6 text-center text-sm text-[#1A1D2E]/60">
+            <Link href="/" className="font-semibold text-[#35ACBE] transition-colors hover:text-[#1A1D2E]">
+               Back to home
             </Link>
           </p>
         </div>
@@ -504,7 +505,7 @@ export default function AuthPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-stone-50 p-6 text-sm text-slate-500">
+        <main className="flex min-h-screen items-center justify-center bg-[#F9FAFB] p-6 text-sm text-[#1A1D2E]/60">
           Loading authentication...
         </main>
       }

@@ -104,26 +104,26 @@ export default function CreateShiftPage() {
 
   if (!mounted || (user && user.role === "STUDENT")) {
     return (
-      <div className="min-h-screen bg-stone-50">
+      <div className="min-h-screen bg-[#F9FAFB]">
         <AppHeader />
-        <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 text-sm text-slate-500">Loading...</main>
+        <main className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#1A1D2E]/60 sm:px-6">Loading...</main>
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-stone-50">
+      <div className="min-h-screen bg-[#F9FAFB]">
         <AppHeader />
         <main className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
-          <div className="w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-            <h1 className="text-2xl font-extrabold text-emerald-950">Sign in to post a shift</h1>
-            <p className="mt-2 text-base text-slate-600">
+          <div className="w-full rounded-[48px] bg-white p-9 shadow-[0_14px_40px_-14px_rgba(26,29,46,0.08)]">
+            <h1 className="text-2xl font-extrabold text-[#1A1D2E]">Sign in to post a shift</h1>
+            <p className="mt-2 text-base text-[#1A1D2E]/65">
               You need a vendor account to create shifts and fund Novac escrow.
             </p>
             <Link
               href="/auth"
-              className="pressable mt-6 inline-flex w-full justify-center rounded-xl bg-emerald-900 px-5 py-3 text-base font-bold text-white hover:bg-emerald-800"
+              className="btn-laguna mt-6 inline-flex w-full justify-center px-5 py-3.5 text-base"
             >
               Go to login
             </Link>
@@ -134,7 +134,7 @@ export default function CreateShiftPage() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-screen bg-[#F9FAFB]">
       <AppHeader
         name={user.full_name}
         roleLabel="Verified Event Vendor"
@@ -147,13 +147,16 @@ export default function CreateShiftPage() {
       <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-emerald-950">Post a Convocation Shift</h1>
-            <p className="mt-1 text-base text-slate-600">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#1A1D2E]">Post a Convocation Shift</h1>
+            <p className="mt-1 text-base text-[#1A1D2E]/65">
               Define the role, schedule, and student pay. Funds lock in Novac escrow until check-out OTP verification.
             </p>
           </div>
-          <Link href="/vendor" className="text-sm font-semibold text-emerald-900 hover:underline">
-            ← Back to dashboard
+          <Link
+            href="/vendor"
+            className="btn-tonal self-start px-5 py-2.5 text-sm font-semibold sm:self-auto"
+          >
+             Back to dashboard
           </Link>
         </div>
 
@@ -161,7 +164,7 @@ export default function CreateShiftPage() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="space-y-5 rounded-3xl border border-slate-200 bg-white p-7 shadow-sm lg:col-span-7"
+            className="space-y-5 rounded-[48px] bg-white p-8 shadow-[0_14px_40px_-14px_rgba(26,29,46,0.08)] sm:p-10 lg:col-span-7"
           >
             <Field label="Shift title" htmlFor="shift-title" error={fieldErrors.title} hint="At least 5 characters">
               <input
@@ -181,7 +184,7 @@ export default function CreateShiftPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="What students will do on site, dress code, or reporting contact."
-                className={`${inputClass} ${inputStateClass()}`}
+                className={`block w-full rounded-[28px] border-0 bg-[#F4F7F9] px-5 py-3.5 text-base text-[#1A1D2E] placeholder:text-[#1A1D2E]/40 transition-all duration-200 focus:bg-white focus:outline-none focus:ring-4 ${inputStateClass()}`}
               />
             </Field>
 
@@ -259,7 +262,7 @@ export default function CreateShiftPage() {
             </div>
 
             {error && (
-              <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div role="alert" className="rounded-full bg-red-50 px-5 py-3 text-center text-sm font-semibold text-red-700">
                 {error}
               </div>
             )}
@@ -267,63 +270,65 @@ export default function CreateShiftPage() {
             <button
               type="submit"
               disabled={busy}
-              className="pressable w-full rounded-xl bg-emerald-900 py-3.5 text-base font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+              className="btn-laguna w-full py-3.5 text-base disabled:opacity-50"
             >
               {busy ? "Creating shift & escrow session..." : "Create shift & proceed to Novac"}
             </button>
           </form>
 
-          <aside className="space-y-5 lg:col-span-5">
-            <div className="rounded-3xl bg-emerald-950 p-7 text-white shadow-sm">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold">Live Novac Escrow Summary</h2>
+          <aside className="space-y-6 lg:col-span-5">
+            <div className="rounded-[48px] bg-[#1A1D2E] p-8 text-[#F9FAFB] shadow-[0_16px_40px_-14px_rgba(26,29,46,0.25)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-[#7DE2DF]">
+                  Live Novac Escrow
+                </span>
                 <StatusPill status="HELD" />
               </div>
-              <p className="mt-1.5 text-sm text-emerald-200/85">
+              <p className="mt-3 text-sm text-[#F9FAFB]/75">
                 Calculated automatically from student pay and headcount.
               </p>
 
-              <dl className="mt-6 space-y-3 border-t border-emerald-800/80 pt-5 text-sm">
-                <div className="flex items-center justify-between">
-                  <dt className="text-emerald-100/85">
-                    Worker Subtotal ({Number.isFinite(parsedSlots) && parsedSlots > 0 ? parsedSlots : 0} ×{" "}
+              <dl className="mt-6 space-y-3 text-sm">
+                <div className="flex items-center justify-between rounded-full bg-white/[0.06] px-5 py-3">
+                  <dt className="text-[#F9FAFB]/75">
+                    Workers ({Number.isFinite(parsedSlots) && parsedSlots > 0 ? parsedSlots : 0} ×{" "}
                     {formatNaira(Number.isFinite(parsedPay) && parsedPay > 0 ? parsedPay : 0)})
                   </dt>
-                  <dd className="tabular font-bold text-white">{formatNaira(escrow.workerSubtotal)}</dd>
+                  <dd className="tabular font-bold text-[#F9FAFB]">{formatNaira(escrow.workerSubtotal)}</dd>
                 </div>
-                <div className="flex items-center justify-between">
-                  <dt className="text-emerald-100/85">Platform Escrow Fee (10%)</dt>
-                  <dd className="tabular font-bold text-white">{formatNaira(escrow.platformFee)}</dd>
+                <div className="flex items-center justify-between rounded-full bg-white/[0.06] px-5 py-3">
+                  <dt className="text-[#F9FAFB]/75">Platform Fee (10%)</dt>
+                  <dd className="tabular font-bold text-[#7DE2DF]">{formatNaira(escrow.platformFee)}</dd>
                 </div>
-                <div className="flex items-baseline justify-between border-t border-emerald-800/80 pt-4">
-                  <dt className="text-base font-bold text-emerald-200">Total Novac Checkout</dt>
-                  <dd className="tabular text-3xl font-extrabold tracking-tight text-emerald-300">
+                <div className="flex items-baseline justify-between rounded-full bg-white/10 px-5 py-4">
+                  <dt className="text-sm font-bold text-[#7DE2DF]">Total Checkout</dt>
+                  <dd className="tabular text-2xl font-extrabold tracking-tight text-[#F9FAFB]">
                     {formatNaira(escrow.total)}
                   </dd>
                 </div>
               </dl>
 
-              <p className="mt-5 text-[13px] leading-relaxed text-emerald-200/80">
+              <p className="mt-5 text-xs leading-relaxed text-[#F9FAFB]/70">
                 4-digit check-in and check-out OTPs are generated immediately. Each student&apos;s pay is deducted from escrow and credited to their wallet the instant they submit your check-out OTP.
               </p>
             </div>
 
             {createdId && checkoutUrl && (
-              <div className="enter-fade rounded-3xl border border-emerald-300 bg-emerald-50 p-6">
-                <p className="text-base font-bold text-emerald-950">Shift draft created</p>
-                <p className="mt-1 text-sm text-emerald-900/80">
+              <div className="enter-fade rounded-[48px] bg-[#7DE2DF]/25 p-8 text-center">
+                <p className="text-lg font-extrabold text-[#1A1D2E]">Shift draft created</p>
+                <p className="mt-1 text-sm text-[#1A1D2E]/75">
                   Lock <strong>{formatNaira(escrow.total)}</strong> via Novac to publish this shift to verified OAU students.
                 </p>
                 <button
                   type="button"
                   onClick={openCheckout}
-                  className="pressable mt-4 w-full rounded-xl bg-emerald-600 py-3 text-base font-bold text-white hover:bg-emerald-500"
+                  className="btn-dark mt-5 w-full py-3.5 text-sm"
                 >
-                  Open Novac checkout ({formatNaira(escrow.total)}) →
+                  Open Novac checkout ({formatNaira(escrow.total)}) 
                 </button>
                 <Link
                   href="/vendor"
-                  className="mt-3 block text-center text-sm font-semibold text-emerald-900 underline"
+                  className="mt-3 block text-center text-sm font-bold text-[#35ACBE] hover:text-[#1A1D2E]"
                 >
                   Return to vendor dashboard
                 </Link>

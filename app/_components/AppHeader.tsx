@@ -24,38 +24,41 @@ export function AppHeader({
   }
 
   return (
-    <header className="border-b border-slate-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex items-center gap-8">
-          <Logo />
-          <nav className="hidden items-center gap-6 sm:flex">
+    <div className="sticky top-4 z-40 mx-auto max-w-6xl px-4 sm:px-6">
+      <header className="nav-frosted flex h-16 items-center justify-between gap-4 rounded-full px-5 shadow-[0_8px_30px_-10px_rgba(26,29,46,0.08)] sm:px-7">
+        <div className="flex items-center gap-6">
+          <Logo tone="dark" />
+          <nav className="hidden items-center gap-1 sm:flex">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-slate-600 transition-colors duration-150 hover:text-emerald-900"
+                className="rounded-full px-4 py-2 text-sm font-medium text-[#1A1D2E]/75 transition-colors duration-150 hover:bg-[#1A1D2E]/[0.05] hover:text-[#1A1D2E]"
               >
                 {link.label}
               </Link>
             ))}
           </nav>
         </div>
+
         {name && (
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3.5">
             <div className="hidden text-right sm:block">
-              <p className="text-sm font-semibold text-slate-900">{name}</p>
-              {roleLabel && <p className="text-[13px] text-slate-500">{roleLabel}</p>}
+              <p className="text-sm font-bold text-[#1A1D2E]">{name}</p>
+              {roleLabel && (
+                <p className="text-xs font-medium text-[#35ACBE]">{roleLabel}</p>
+              )}
             </div>
             <button
               type="button"
               onClick={signOut}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors duration-150 hover:border-slate-400 hover:bg-slate-50"
+              className="btn-tonal px-4 py-2 text-sm font-semibold"
             >
               Sign out
             </button>
           </div>
         )}
-      </div>
-    </header>
+      </header>
+    </div>
   );
 }

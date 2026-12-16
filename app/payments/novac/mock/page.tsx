@@ -73,73 +73,75 @@ function MockNovacContent() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-stone-50 p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#F9FAFB] p-4">
       <div className="mb-6">
-        <Logo />
+        <Logo tone="dark" />
       </div>
 
-      <div className="enter-fade w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        <div className="bg-emerald-950 p-6 text-white">
+      <div className="enter-fade w-full max-w-md overflow-hidden rounded-[48px] bg-white shadow-[0_18px_48px_-14px_rgba(26,29,46,0.1)]">
+        <div className="bg-[#1A1D2E] p-8 text-[#F9FAFB]">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-medium text-emerald-200">Novac Escrow Checkout</p>
+            <span className="rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-[#7DE2DF]">
+              Novac Escrow Checkout
+            </span>
             <StatusPill status={done ? "HELD" : "DRAFT"} />
           </div>
-          <p className="tabular mt-3 text-3xl font-extrabold tracking-tight">
+          <p className="tabular mt-4 text-4xl font-extrabold tracking-tight">
             {details ? formatNaira(details.total_amount) : "Escrow Payment"}
           </p>
           {details && (
-            <p className="mt-1 text-sm text-emerald-200/85">
+            <p className="mt-1.5 text-sm text-[#F9FAFB]/75">
               {details.title} · {details.campus_location}
             </p>
           )}
         </div>
 
-        <div className="p-6">
+        <div className="p-8">
           {details ? (
-            <dl className="space-y-2.5 text-sm">
-              <div className="flex justify-between text-slate-600">
+            <dl className="space-y-3 text-sm">
+              <div className="flex justify-between text-[#1A1D2E]/70">
                 <dt>
-                  Worker escrow pool ({details.slots_total} × {formatNaira(details.pay_per_student)})
+                  Worker pool ({details.slots_total} × {formatNaira(details.pay_per_student)})
                 </dt>
-                <dd className="tabular font-bold text-slate-900">{formatNaira(details.worker_pay_total)}</dd>
+                <dd className="tabular font-bold text-[#1A1D2E]">{formatNaira(details.worker_pay_total)}</dd>
               </div>
-              <div className="flex justify-between text-slate-600">
+              <div className="flex justify-between text-[#1A1D2E]/70">
                 <dt>Platform escrow fee (10%)</dt>
-                <dd className="tabular font-bold text-slate-900">{formatNaira(details.platform_fee)}</dd>
+                <dd className="tabular font-bold text-[#35ACBE]">{formatNaira(details.platform_fee)}</dd>
               </div>
-              <div className="flex justify-between border-t border-slate-100 pt-3 text-base font-extrabold text-emerald-950">
+              <div className="mt-3 flex justify-between rounded-full bg-[#F4F7F9] px-5 py-3 text-base font-extrabold text-[#1A1D2E]">
                 <dt>Total due now</dt>
                 <dd className="tabular">{formatNaira(details.total_amount)}</dd>
               </div>
             </dl>
           ) : (
-            <div className="space-y-1 rounded-xl bg-stone-50 p-3.5 text-sm text-slate-700">
+            <div className="space-y-2 rounded-[28px] bg-[#F4F7F9] p-5 text-sm text-[#1A1D2E]/80">
               <p>
-                <span className="font-semibold">Reference:</span> {reference || "—"}
+                <span className="font-bold text-[#1A1D2E]">Reference:</span> {reference || "—"}
               </p>
               <p>
-                <span className="font-semibold">Shift ID:</span> {shiftId || "—"}
+                <span className="font-bold text-[#1A1D2E]">Shift ID:</span> {shiftId || "—"}
               </p>
             </div>
           )}
 
           {error && (
-            <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+            <div role="alert" className="mt-4 rounded-full bg-red-50 px-5 py-3 text-center text-sm font-medium text-red-700">
               {error}
             </div>
           )}
 
           {done ? (
-            <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center">
-              <p className="text-base font-bold text-emerald-950">
+            <div className="mt-6 rounded-[36px] bg-[#7DE2DF]/25 p-6 text-center">
+              <p className="text-base font-extrabold text-[#1A1D2E]">
                 Escrow locked! Shift is now live for OAU students.
               </p>
-              <p className="mt-1 text-sm text-emerald-800">Redirecting to your Vendor Dashboard...</p>
+              <p className="mt-1 text-sm text-[#1A1D2E]/70">Redirecting to your Vendor Dashboard...</p>
               <Link
                 href="/vendor"
-                className="pressable mt-3 inline-flex rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
+                className="btn-dark mt-4 inline-flex px-6 py-2.5 text-sm"
               >
-                Go to Vendor Dashboard →
+                Go to Vendor Dashboard 
               </Link>
             </div>
           ) : (
@@ -147,7 +149,7 @@ function MockNovacContent() {
               type="button"
               onClick={handleConfirm}
               disabled={busy || (!reference && !shiftId)}
-              className="pressable mt-6 w-full rounded-xl bg-emerald-600 py-3.5 text-base font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
+              className="btn-laguna mt-6 w-full py-3.5 text-base disabled:opacity-50"
             >
               {busy
                 ? "Locking funds in escrow..."
@@ -157,7 +159,7 @@ function MockNovacContent() {
             </button>
           )}
 
-          <p className="mt-4 text-center text-[13px] text-slate-500">
+          <p className="mt-4 text-center text-[13px] text-[#1A1D2E]/55">
             Funds stay held until each student checks out with your 4-digit OTP.
           </p>
         </div>
@@ -170,7 +172,7 @@ export default function MockNovacCheckoutPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-stone-50 p-4 text-sm text-slate-500">
+        <main className="flex min-h-screen items-center justify-center bg-[#F9FAFB] p-4 text-sm text-[#1A1D2E]/60">
           Loading checkout...
         </main>
       }
